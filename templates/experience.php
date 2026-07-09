@@ -2,6 +2,18 @@
   <p class="titre-section">Expériences professionnelles<i class="fa-solid fa-chevron-down"></i></p>
   <div class="section-puces">
     <article class="item-puce">
+      <p class="poste">Ingénieure d'étude</p>
+      <p class="etablissement">TerX</p>
+      <span class="date">De Janvier 2026 à Aujourd'hui</span>
+      <span class="lieu">Paris</span>
+      <ul class="taches">
+        <li class="job">Mission chez MOSS :</li>
+        <li class="job">Transformer des fichiers textes en XML via XSLT pour le traitement de données au sein d'une application web dans le domaine de l'aéronautique militaire</li>
+        <li class="job">Optimiser les performances de traitement sur des fichiers volumineux (plusieurs milliers de lignes).</li>
+        <li class="job">Garantir le respect de grammaires complexes et de règles de création de fichiers.</li>
+      </ul>
+    </article>
+    <article class="item-puce">
       <p class="poste">Développeuse Front-End</p>
       <p class="etablissement">YellowKorner</p>
       <span class="date">De Décembre 2019 à Novembre 2023</span>

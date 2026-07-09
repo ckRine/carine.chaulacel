@@ -5,6 +5,7 @@
 	padding: 0 1rem;
 	width: 63%;
 }
+
 .main::after {
 	content: " ";
 	visibility: hidden;
@@ -12,6 +13,7 @@
 	height: 0;
 	clear: both;
 }
+
 @media screen and (max-width: 980px) {
 	.main {
 		float: none;
