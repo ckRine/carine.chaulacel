@@ -1,13 +1,18 @@
 header {
+	background-color: #DFC5AB;
 	display: flex;
 	align-items: center;
 	height: 20rem;
 }
 
 .photo {
-	border: 3rem solid var(--background-page);
+	/* border: 3rem solid var(--background-page); */
+	border-radius: 4rem;
 	max-height: 100%;
 	width: auto;
+	max-height: 70%;
+	width: auto;
+	margin: 0 2.2rem;
 }
 
 .photo:nth-child(2) {

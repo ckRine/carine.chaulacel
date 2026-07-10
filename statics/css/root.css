@@ -4,7 +4,7 @@
 	--corail-doux: #F39C12;
 	--lavande: #9B59B6;
 	--gris-tres-clair: #F9F9F9;
-	--bleu-nuit: #111c27;
+	--bleu-nuit: #16212E;
 	--bleu: #3d4750;
 	--menthe: #1ABC9C;
 	--menthe-fonce: #28816f;
@@ -17,16 +17,16 @@
 	--color-six: #fff;
 	--background-color-two: #fff;
 	--font-color-one: var(--color-two);
-	
+
 	--background-body: #f8f7ef;
 	--background-page: #ffffff;
 	--color-texte: var(--bleu-nuit);
 	--color-texte-clair: var(--blanc);
-	--background-header:var(--bleu-canard);
+	--background-header: var(--bleu-canard);
 	--titre-section: var(--bleu-canard);
 	--barre: var(--menthe-fonce);
 	--puces: var(--menthe-fonce);
-	--pictos:var(--Menthe);
+	--pictos: var(--Menthe);
 	--nom: var(--menthe-fonce);
 	--metier: var(--bleu);
 	--competences: var(--menthe-fonce);
@@ -35,6 +35,6 @@
 	--etablissement: var(--menthe-fonce);
 	--date: var(--bleu-nuit);
 	--box-shadow: 0 0.5rem 0.5rem 0 #c3c3c3;
-	--align-main : left;
+	--align-main: left;
 	--align-side: right;
 }
