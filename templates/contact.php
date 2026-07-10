@@ -1,4 +1,5 @@
 <div class="contact">
+	<img  class="photo .web" src="<?= STATICS_PATH ?>/image/Carine_C_avatar.png" alt="Carine Chaulacel"/>
 	<img  class="photo" src="<?= STATICS_PATH ?>/image/Carine_C.jpg" alt="Carine Chaulacel"/>
 	<ul>
 		<li class="mail"><a href="mailto:c.chaulacel@gmail.com" target="_blank"><i class="fa-regular fa-envelope"></i>c.chaulacel@gmail.com</a></li>
