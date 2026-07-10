@@ -146,15 +146,19 @@ html.pdf .side section {
 
   html header {
     height: 10rem;
-    background-color: none;
+    background-color: transparent;
   }
 
-  html .photo:nth-child(1) {
+  html .photo:nth-child(2) {
     display: block;
     border-width: 1.5rem;
   }
 
   html .photo:nth-child(1) {
+    display: none;
+  }
+
+  html .contact .photo {
     display: none;
   }
 
