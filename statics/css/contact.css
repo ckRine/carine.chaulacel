@@ -72,4 +72,8 @@
 		height: auto;
 		width: 30%;
 	}
+
+	.contact .photo:nth-child(2) {
+		display: none;
+	}
 }
