@@ -148,8 +148,13 @@ html.pdf .side section {
     height: 10rem;
   }
 
-  html .photo {
+  html .photo:nth-child(1) {
+    display: block;
     border-width: 1.5rem;
+  }
+
+  html .photo:nth-child(2) {
+    display: none;
   }
 
   html .metier {
