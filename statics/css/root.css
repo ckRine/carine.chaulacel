@@ -4,7 +4,7 @@
 	--corail-doux: #F39C12;
 	--lavande: #9B59B6;
 	--gris-tres-clair: #F9F9F9;
-	--bleu-nuit: #16212E;
+	--bleu-nuit: #2c415d;
 	--bleu: #3d4750;
 	--menthe: #1ABC9C;
 	--menthe-fonce: #28816f;
@@ -22,7 +22,7 @@
 	--background-page: #ffffff;
 	--color-texte: var(--bleu-nuit);
 	--color-texte-clair: var(--blanc);
-	--background-header: var(--bleu-canard);
+	--background-header: var(--bleu-nuit);
 	--titre-section: var(--bleu-canard);
 	--barre: var(--menthe-fonce);
 	--puces: var(--menthe-fonce);
