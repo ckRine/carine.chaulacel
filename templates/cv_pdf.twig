@@ -1,0 +1,424 @@
+<!DOCTYPE html>
+<html lang="fr">
+
+<head>
+  <meta charset="UTF-8">
+  <style>
+    @page {
+      margin: 6mm !important;
+    }
+
+    /* ── Reset ─────────────────────────────────────────────── */
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+    }
+
+    body {
+      font-family: DejaVu Sans, sans-serif;
+      font-size: 11px;
+      color: #1f2430;
+      line-height: 1.5;
+    }
+
+    /* ── Header ─────────────────────────────────────────────── */
+    .hero {
+      background-color: #6a3df5;
+      background-image: url('{{ statics_path }}/image/hero-gradient.png');
+      background-position: center;
+      background-repeat: no-repeat;
+      background-size: cover;
+      color: #ffffff;
+      padding: 12px 32px;
+    }
+
+    .hero h1 {
+      font-size: 28px;
+      font-weight: bold;
+      line-height: 1.2;
+    }
+
+    .hero .role {
+      font-size: 16px;
+      font-weight: bold;
+      margin-top: 4px;
+    }
+
+    .hero .tagline {
+      background: rgba(255, 255, 255, 0.18);
+      border: 1px solid rgba(255, 255, 255, 0.35);
+      border-radius: 15px;
+      font-size: 11px;
+      font-style: italic;
+      line-height: 1.4;
+      margin-bottom: 15px;
+      margin-top: 10px;
+      padding: 10px;
+    }
+
+    .hero .badges {
+      margin-top: 8px;
+    }
+
+    .hero .badge {
+      background: rgba(255, 255, 255, 0.18);
+      border: 1px solid rgba(255, 255, 255, 0.35);
+      border-radius: 10px;
+      display: inline-block;
+      font-size: 11px;
+      font-weight: bold;
+      margin: 0 4px 3px 0;
+      padding: 4px 7px;
+    }
+
+    /* ── Contact bar ────────────────────────────────────────── */
+    .contact-bar {
+      background: #2c415d;
+      color: #ffffff;
+      padding: 6px 24px;
+      font-size: 11px;
+    }
+
+    .contact-bar table {
+      width: 100%;
+    }
+
+    .contact-bar td {
+      padding: 0 6px 0 0;
+    }
+
+    .contact-bar a {
+      color: #ffffff;
+      text-decoration: none;
+    }
+
+    /* ── Layout ─────────────────────────────────────────────── */
+    .body-wrap {
+      padding: 14px 18px;
+    }
+
+    /* dompdf ne supporte pas flexbox — on utilise un tableau */
+    .cols {
+      width: 100%;
+    }
+
+    .col-main {
+      width: 70%;
+      vertical-align: top;
+      padding-right: 14px;
+    }
+
+    .col-side {
+      width: 30%;
+      vertical-align: top;
+    }
+
+    /* ── Section titles ─────────────────────────────────────── */
+    .section-title {
+      font-size: 12px;
+      font-weight: bold;
+      text-transform: uppercase;
+      letter-spacing: 1px;
+      color: #6a3df5;
+      border-bottom: 1.5px solid #e8e0ff;
+      padding-bottom: 2px;
+      margin-bottom: 8px;
+      margin-top: 8px;
+    }
+
+    /* ── Timeline ───────────────────────────────────────────── */
+    .job {
+      margin-bottom: 8px;
+      padding-left: 10px;
+      border-left: 2px solid #ece7fb;
+      page-break-inside: auto;
+    }
+
+    .job-compact-after {
+      margin-bottom: 0;
+    }
+
+    .job h3 {
+      font-size: 11px;
+      font-weight: bold;
+      color: #1f2430;
+    }
+
+    .job .meta {
+      font-size: 11px;
+      color: #8a8fa3;
+      font-weight: bold;
+      margin-bottom: 3px;
+    }
+
+    .job ul {
+      margin-left: 12px;
+    }
+
+    .job li {
+      font-size: 11px;
+      margin-bottom: 1.5px;
+      color: #3a3f4d;
+    }
+
+    /* ── Sidebar card ───────────────────────────────────────── */
+    .card {
+      background: #f7f5ff;
+      border: 1px solid #e8e0ff;
+      padding: 8px 10px;
+      margin-bottom: 8px;
+      page-break-inside: auto;
+    }
+
+    .card h4 {
+      font-size: 11px;
+      font-weight: bold;
+      text-transform: uppercase;
+      letter-spacing: 0.8px;
+      color: #6a3df5;
+      margin-bottom: 6px;
+    }
+
+    .skill-label {
+      font-size: 11px;
+      font-weight: bold;
+      color: #5a5f70;
+      margin: 5px 0 3px 0;
+    }
+
+    .pill {
+      display: inline-block;
+      background: #ffffff;
+      border: 1px solid #e3dcfa;
+      color: #4a3f7a;
+      padding: 1.5px 6px;
+      font-size: 11px;
+      font-weight: bold;
+      margin-right: 3px;
+      margin-bottom: 2px;
+    }
+
+    .lang-row {
+      font-size: 11px;
+      margin-bottom: 4px;
+    }
+
+    .lang-row b {
+      color: #1f2430;
+    }
+
+    .interest-list {
+      margin: 0;
+      padding: 0;
+      list-style: none;
+    }
+
+    .interest-list li {
+      font-size: 11px;
+      color: #3a3f4d;
+      padding-left: 10px;
+      margin-bottom: 3px;
+      position: relative;
+    }
+
+    /* ── Formation ──────────────────────────────────────────── */
+    .formation {
+      margin-bottom: 8px;
+    }
+
+    .formation .diplome {
+      font-size: 11px;
+      font-weight: bold;
+      color: #1f2430;
+    }
+
+    .formation .etab {
+      font-size: 11px;
+      color: #6a3df5;
+    }
+
+    .formation .detail {
+      font-size: 11px;
+      color: #5a5f70;
+      margin-top: 1px;
+    }
+
+    .ats-section {
+      border-bottom: 1px solid #cccccc;
+      margin-bottom: 12px;
+      padding-bottom: 8px;
+    }
+
+    .ats {
+      page-break-before: always;
+    }
+
+    .ats-entry {
+      margin-bottom: 8px;
+    }
+
+  </style>
+</head>
+
+<body>
+
+  <!-- HERO -->
+  <div class="hero">
+    <h1>{{ nom }}</h1>
+    <div class="role">{{ metier }}</div>
+    <div class="tagline">{{ tagline }}</div>
+    <div class="badges">
+      {% for badge in badges %}
+      <span class="badge">{{ badge }}</span>
+      {% endfor %}
+    </div>
+  </div>
+
+  <!-- CONTACT BAR -->
+  <div class="contact-bar">
+    <table>
+      <tr>
+        <td>✉ <a href="mailto:{{ contact.email }}">{{ contact.email }}</a></td>
+        <td>✆ {{ contact.tel_display }}</td>
+        <td>⚲ {{ contact.mobilite }}</td>
+        <td>{{ contact.teletravail }}</td>
+        <td><a href="{{ contact.linkedin.url }}">{{ contact.linkedin.label }}</a></td>
+      </tr>
+    </table>
+  </div>
+
+  <!-- BODY -->
+  <div class="body-wrap">
+    <table class="cols">
+      {% for exp in experiences %}
+      <tr>
+        <td class="col-main">
+          {% if loop.first %}
+          <div class="section-title">Parcours</div>
+          {% endif %}
+          <div class="job{% if loop.index == 2 or loop.index == 7 %} job-compact-after{% endif %}">
+            <h3>{{ exp.poste }}</h3>
+            <div class="meta">{{ exp.meta }}</div>
+            <ul>
+              {% for tache in exp.taches %}
+              <li>{{ tache.texte | striptags }}</li>
+              {% endfor %}
+            </ul>
+          </div>
+
+          {% if loop.last %}
+          <div class="section-title">Formations</div>
+          {% for f in formations %}
+          <div class="formation">
+            <div class="diplome">{{ f.diplome }} — {{ f.date }}, {{ f.lieu }}</div>
+            <div class="etab">{{ f.etablissement }}</div>
+            <div class="detail">{{ f.detail }}</div>
+          </div>
+          {% endfor %}
+          {% endif %}
+        </td>
+
+        {% if loop.first %}
+        <td class="col-side" rowspan="{{ experiences|length }}">
+          <div class="card">
+            <h4>Compétences informatiques</h4>
+            {% for groupe in competences_groupes %}
+            <div class="skill-group">
+              <div class="skill-label">{{ groupe.label }}</div>
+              {% for skill in groupe.skills %}
+              <span class="pill">{{ skill }}</span>
+              {% endfor %}
+            </div>
+            {% endfor %}
+          </div>
+          <div class="card">
+            <h4>Langues</h4>
+            {% for l in langues %}
+            <div class="lang-row"><b>{{ l.langue }}</b> — {{ l.niveau }}</div>
+            {% endfor %}
+          </div>
+          <div class="card">
+            <h4>Centres d'intérêt</h4>
+            <ul class="interest-list">
+              {% for item in interets %}
+              <li>{{ item.texte }}</li>
+              {% endfor %}
+            </ul>
+          </div>
+        </td>
+        {% endif %}
+      </tr>
+      {% endfor %}
+    </table>
+  </div>
+
+<div class="ats">
+  <div class="ats-section">
+    <p><b>{{ nom }}</b></p>
+    <h1>{{ metier }}</h1>
+    <p>{{ tagline }}</p>
+  </div>
+
+  <div class="ats-section">
+    <p>✉ <a href="mailto:{{ contact.email }}">{{ contact.email }}</a></p>
+    <p>✆ {{ contact.tel_display }}</p>
+    <p>⚲ {{ contact.mobilite }}</p>
+    <p>{{ contact.teletravail }}</p>
+    <p>{{ contact.linkedin.url }}</p>
+  </div>
+
+  <section class="ats-section">
+    <h2>Parcours</h2>
+    {% for exp in experiences %}
+    <article class="ats-entry">
+      <h3>{{ exp.poste }}</h3>
+      <p>{{ exp.meta }}</p>
+      <ul>
+        {% for tache in exp.taches %}
+        <li>{{ tache.texte | striptags }}</li>
+        {% endfor %}
+      </ul>
+    </article>
+    {% endfor %}
+  </section>
+
+  <section class="ats-section">
+    <h2>Compétences informatiques</h2>
+    {% for groupe in competences_groupes %}
+    <p><b>{{ groupe.label }}</b>: {{ groupe.skills|join(', ') }}</p>
+    {% endfor %}
+  </section>
+
+  <section class="ats-section">
+    <h2>Formations</h2>
+    {% for f in formations %}
+    <article class="ats-entry">
+      <h3>{{ f.diplome }} — {{ f.date }}, {{ f.lieu }}</h3>
+      <p>{{ f.etablissement }}</p>
+      <p>{{ f.detail }}</p>
+    </article>
+    {% endfor %}
+  </section>
+
+  <section class="ats-section">
+    <h2>Langues</h2>
+    <ul>
+      {% for l in langues %}
+      <li><b>{{ l.langue }}</b> — {{ l.niveau }}</li>
+      {% endfor %}
+    </ul>
+  </section>
+
+  <section class="ats-section">
+    <h2>Centres d'intérêt</h2>
+    <ul>
+      {% for item in interets %}
+      <li>{{ item.texte }}</li>
+      {% endfor %}
+    </ul>
+  </section>
+</div>
+</body>
+
+</html>

@@ -1,0 +1,6 @@
+<div class="card" id="languages">
+	<h4>Langues</h4>
+	{% for item in langues %}
+	<div class="lang"><b>{{ item.langue }}</b> : {{ item.niveau }}</div>
+	{% endfor %}
+</div>

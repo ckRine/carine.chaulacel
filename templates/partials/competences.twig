@@ -1,0 +1,11 @@
+<div class="card" id="skills">
+	<h4>Compétences informatiques</h4>
+	{% for groupe in competences_groupes %}
+	<div class="skill-label">{{ groupe.label }}</div>
+	<div class="pillwrap">
+		{% for skill in groupe.skills %}
+		<span class="pill">{{ skill }}</span>
+		{% endfor %}
+	</div>
+	{% endfor %}
+</div>

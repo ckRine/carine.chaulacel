@@ -1,0 +1,14 @@
+{% extends "base.twig" %}
+
+{% block title %}Carine Chaulacel - Lettre de motivation{% endblock %}
+{% block description %}Lettre de motivation{% endblock %}
+{% block page_class %}motivation{% endblock %}
+
+{% block body %}
+	{% include "partials/header.twig" %}
+	<div class="content">
+		{% for paragraphe in motivation %}
+			<p>{{ paragraphe }}</p>
+		{% endfor %}
+	</div>
+{% endblock %}

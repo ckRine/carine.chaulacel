@@ -1,0 +1,20 @@
+<!DOCTYPE html>
+<html lang="fr">
+
+<head>
+	<meta charset="UTF-8">
+	<meta name="viewport" content="width=device-width, initial-scale=1.0">
+	<title>{% block title %}Carine Chaulacel{% endblock %}</title>
+	<link rel="apple-touch-icon" sizes="180x180" href="{{ statics_path }}/image/apple-touch-icon.png">
+	<link rel="icon" type="image/png" sizes="32x32" href="{{ statics_path }}/image/favicon-32x32.png">
+	<link rel="icon" type="image/png" sizes="16x16" href="{{ statics_path }}/image/favicon-16x16.png">
+	<link rel="manifest" href="{{ statics_path }}/image/site.webmanifest">
+	{% block stylesheets %}{% endblock %}
+</head>
+
+<body>
+	{% block body %}{% endblock %}
+	{% block javascripts %}{% endblock %}
+</body>
+
+</html>
