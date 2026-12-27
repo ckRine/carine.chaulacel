@@ -1,18 +1,23 @@
 <?php
 
 require_once __DIR__ . '/common/conf.php';
-require_once __DIR__ . '/common/data.php';
+require_once __DIR__ . '/common/CvRepository.php';
 
 use Dompdf\Dompdf;
 use Dompdf\Options;
 
-// Pour dompdf, les images doivent être référencées en chemin absolu file://
-$statics_abs = 'file://' . str_replace('\\', '/', __DIR__) . '/statics';
+$cvId = isset($_GET['cv']) && is_string($_GET['cv']) ? $_GET['cv'] : 'cv';
+$repository = new CvRepository();
+$record = $repository->get($cvId);
+if ($record === null) {
+  http_response_code(404);
+  exit('CV introuvable.');
+}
 
-// Générer le HTML via Twig en surchargeant statics_path pour le PDF
-$html = $twig->render('cv_pdf.twig', array_merge($cv_data, [
-	'statics_path' => $statics_abs,
-]));
+$statics_abs = 'file://' . str_replace('\\', '/', __DIR__) . '/statics';
+$cv_data = $repository->templateData($record);
+$cv_data['statics_path'] = $statics_abs;
+$html = $twig->render('cv_pdf.twig', $cv_data);
 
 // Configurer dompdf
 $options = new Options();
@@ -27,7 +32,7 @@ $dompdf->setPaper('A4', 'portrait');
 $dompdf->render();
 
 // Nom du fichier téléchargé
-$filename = 'CV_Carine_Chaulacel.pdf';
+$filename = $cvId === 'cv' ? 'CV_Carine_Chaulacel.pdf' : 'CV_' . $cvId . '.pdf';
 
 // Forcer le téléchargement
 $dompdf->stream($filename, ['Attachment' => true]);

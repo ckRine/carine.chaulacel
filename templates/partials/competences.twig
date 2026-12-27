@@ -1,11 +1,11 @@
-<div class="card" id="skills">
-	<h4>Compétences informatiques</h4>
-	{% for groupe in competences_groupes %}
-	<div class="skill-label">{{ groupe.label }}</div>
-	<div class="pillwrap">
-		{% for skill in groupe.skills %}
-		<span class="pill">{{ skill }}</span>
-		{% endfor %}
-	</div>
-	{% endfor %}
+<div class="card" id="{{ section.id|e }}">
+  <h4>{{ section.title|e }}</h4>
+  {% for groupe in competences_groupes %}
+  <div class="skill-label">{{ groupe.label }}</div>
+  <div class="pillwrap">
+    {% for skill in groupe.skills %}
+    <span class="pill">{{ skill }}</span>
+    {% endfor %}
+  </div>
+  {% endfor %}
 </div>

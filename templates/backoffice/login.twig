@@ -1,0 +1,20 @@
+{% extends "backoffice/base.twig" %}
+
+{% block title %}Connexion au backoffice{% endblock %}
+
+{% block content %}
+<section class="admin-panel login-panel">
+  <h1>Gestion des CV</h1>
+  <p>Connecte-toi pour accéder au backoffice.</p>
+  {% if error %}
+  <p class="message error" role="alert">{{ error|e }}</p>
+  {% endif %}
+  <form action="{{ root_path }}/backoffice/" method="post">
+    <input type="hidden" name="action" value="login">
+    <input type="hidden" name="csrf_token" value="{{ csrf_token|e }}">
+    <label for="admin-password">Mot de passe administrateur</label>
+    <input id="admin-password" name="password" type="password" autocomplete="current-password" required>
+    <button type="submit">Se connecter</button>
+  </form>
+</section>
+{% endblock %}

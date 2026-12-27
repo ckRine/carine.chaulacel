@@ -1,24 +1,24 @@
-<div class="block" id="experience">
-	<div class="section-title">Parcours</div>
-	{% for exp in experiences %}
-	<div class="job">
-		{% if exp.poste is defined %}
-		<h3>{{ exp.poste }}</h3>
-		{% endif %}
-		<div class="meta">{{ exp.meta }}</div>
-		{% if exp.taches is defined and exp.taches is not empty %}
-		<ul>
-			{% for tache in exp.taches %}
-			<li>
-				{%- if tache.raw is defined and tache.raw -%}
-				{{ tache.texte|raw }}
-				{%- else -%}
-				{{ tache.texte }}
-				{%- endif -%}
-			</li>
-			{% endfor %}
-		</ul>
-		{% endif %}
-	</div>
-	{% endfor %}
+<div class="block" id="{{ section.id|e }}">
+  <div class="section-title">{{ section.title|e }}</div>
+  {% for exp in experiences %}
+  <div class="job">
+    {% if exp.poste is defined %}
+    <h3>{{ exp.poste }}</h3>
+    {% endif %}
+    <div class="meta">{{ exp.meta }}</div>
+    {% if exp.taches is defined and exp.taches is not empty %}
+    <ul>
+      {% for tache in exp.taches %}
+      <li>
+        {%- if tache.raw is defined and tache.raw -%}
+        {{ tache.texte|cv_rich_text }}
+        {%- else -%}
+        {{ tache.texte }}
+        {%- endif -%}
+      </li>
+      {% endfor %}
+    </ul>
+    {% endif %}
+  </div>
+  {% endfor %}
 </div>

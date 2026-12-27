@@ -1,0 +1,72 @@
+{% extends "backoffice/base.twig" %}
+
+{% block title %}Gestion des CV{% endblock %}
+
+{% block content %}
+<header class="admin-header">
+  <div>
+    <h1>Gestion des CV</h1>
+    <p>Les pages publiques ne comportent aucun lien vers ce backoffice.</p>
+  </div>
+  <form action="{{ root_path }}/backoffice/" method="post">
+    <input type="hidden" name="action" value="logout">
+    <input type="hidden" name="csrf_token" value="{{ csrf_token|e }}">
+    <button class="button-secondary" type="submit">Se déconnecter</button>
+  </form>
+</header>
+
+{% if error %}
+<p class="message error" role="alert">{{ error|e }}</p>
+{% endif %}
+{% if flash %}
+<p class="message success" role="status">{{ flash|e }}</p>
+{% endif %}
+
+<section class="admin-panel">
+  <h2>CV existants</h2>
+  <div class="cv-list">
+    {% for record in records %}
+    <article class="cv-item">
+      <div>
+        <h3>{{ record.name|e }}</h3>
+        <p>{{ record.metier|e }}</p>
+        <code>{{ record.id|e }}</code>
+      </div>
+      <div class="button-row">
+        <a class="button-link" href="{{ record.edit_url|e }}">Modifier</a>
+        <a class="button-secondary button-link" href="{{ record.preview_url|e }}" target="_blank" rel="noopener">Prévisualiser</a>
+        {% if record.can_delete %}
+        <form action="{{ root_path }}/backoffice/" method="post" data-confirm="Supprimer définitivement ce CV ?">
+          <input type="hidden" name="action" value="delete">
+          <input type="hidden" name="csrf_token" value="{{ csrf_token|e }}">
+          <input type="hidden" name="id" value="{{ record.id|e }}">
+          <button class="button-danger" type="submit">Supprimer</button>
+        </form>
+        {% endif %}
+      </div>
+    </article>
+    {% endfor %}
+  </div>
+</section>
+
+<section class="admin-panel">
+  <h2>Créer un CV</h2>
+  <p>Le nouveau CV reprend le contenu et les réglages du modèle sélectionné. Tu peux ensuite le personnaliser.</p>
+  <form action="{{ root_path }}/backoffice/" method="post" class="create-form">
+    <input type="hidden" name="action" value="create">
+    <input type="hidden" name="csrf_token" value="{{ csrf_token|e }}">
+    <label for="new-cv-name">Nom affiché</label>
+    <input id="new-cv-name" name="name" maxlength="120" required>
+    <label for="new-cv-id">Identifiant URL</label>
+    <input id="new-cv-id" name="id" pattern="[a-z][a-z0-9]*(?:-[a-z0-9]+)*" placeholder="mon-cv" required>
+    <small>L’adresse publique sera <code>/cv/identifiant/</code>.</small>
+    <label for="source-cv">Modèle de départ</label>
+    <select id="source-cv" name="source_id">
+      {% for record in records %}
+      <option value="{{ record.id|e }}">{{ record.name|e }} ({{ record.id|e }})</option>
+      {% endfor %}
+    </select>
+    <button type="submit">Créer le CV</button>
+  </form>
+</section>
+{% endblock %}

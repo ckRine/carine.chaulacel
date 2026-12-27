@@ -1,0 +1,10 @@
+<div class="block" id="{{ section.id|e }}">
+  <div class="section-title">{{ section.title|e }}</div>
+  {% for formation in formations %}
+  <article class="job formation">
+    <h3>{{ formation.diplome }}</h3>
+    <div class="meta">{{ formation.etablissement }} · {{ formation.date }} · {{ formation.lieu }}</div>
+    <p>{{ formation.detail }}</p>
+  </article>
+  {% endfor %}
+</div>

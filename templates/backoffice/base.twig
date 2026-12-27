@@ -1,0 +1,15 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>{% block title %}Backoffice CV{% endblock %}</title>
+  <link rel="stylesheet" href="{{ statics_path }}/css/backoffice.css">
+</head>
+<body>
+  <main class="admin-container">
+    {% block content %}{% endblock %}
+  </main>
+  <script src="{{ statics_path }}/js/backoffice.js" defer></script>
+</body>
+</html>

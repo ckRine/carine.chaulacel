@@ -1,0 +1,13 @@
+{% if section.id == 'additional_experience' %}
+  {% include "partials/experience-additional.twig" %}
+{% elseif section.id == 'experience' %}
+  {% include "partials/experience.twig" %}
+{% elseif section.id == 'skills' %}
+  {% include "partials/competences.twig" %}
+{% elseif section.id == 'languages' %}
+  {% include "partials/langues.twig" %}
+{% elseif section.id == 'interests' %}
+  {% include "partials/interets.twig" %}
+{% elseif section.id == 'education' %}
+  {% include "partials/formation.twig" %}
+{% endif %}

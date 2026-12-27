@@ -1,0 +1,52 @@
+{% if section.id == 'additional_experience' %}
+  {% for experience in experiences_complementaires %}
+  <div class="job">
+    <h3>{{ experience.poste }}</h3>
+    <div class="meta">{{ experience.meta }}</div>
+    <ul>
+      {% for task in experience.taches %}
+      <li>{{ task.texte|striptags }}</li>
+      {% endfor %}
+    </ul>
+  </div>
+  {% endfor %}
+{% elseif section.id == 'experience' %}
+  {% for experience in experiences %}
+  <div class="job{% if loop.index == 2 or loop.index == 7 %} job-compact-after{% endif %}">
+    <h3>{{ experience.poste }}</h3>
+    <div class="meta">{{ experience.meta }}</div>
+    <ul>
+      {% for task in experience.taches %}
+      <li>{{ task.texte|striptags }}</li>
+      {% endfor %}
+    </ul>
+  </div>
+  {% endfor %}
+{% elseif section.id == 'skills' %}
+  {% for group in competences_groupes %}
+  <div class="skill-group">
+    <div class="skill-label">{{ group.label }}</div>
+    {% for skill in group.skills %}
+    <span class="pill">{{ skill }}</span>
+    {% endfor %}
+  </div>
+  {% endfor %}
+{% elseif section.id == 'education' %}
+  {% for formation in formations %}
+  <div class="formation">
+    <div class="diplome">{{ formation.diplome }} — {{ formation.date }}, {{ formation.lieu }}</div>
+    <div class="etab">{{ formation.etablissement }}</div>
+    <div class="detail">{{ formation.detail }}</div>
+  </div>
+  {% endfor %}
+{% elseif section.id == 'languages' %}
+  {% for language in langues %}
+  <div class="lang-row"><b>{{ language.langue }}</b> — {{ language.niveau }}</div>
+  {% endfor %}
+{% elseif section.id == 'interests' %}
+  <ul class="interest-list">
+    {% for item in interets %}
+    <li>{{ item.texte }}</li>
+    {% endfor %}
+  </ul>
+{% endif %}

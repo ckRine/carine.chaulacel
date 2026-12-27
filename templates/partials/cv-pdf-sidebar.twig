@@ -1,0 +1,6 @@
+{% for section in sections %}
+<div class="card">
+  <h4>{{ section.title }}</h4>
+  {% include 'partials/cv-pdf-section-content.twig' %}
+</div>
+{% endfor %}

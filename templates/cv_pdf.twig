@@ -24,11 +24,7 @@
 
     /* ── Header ─────────────────────────────────────────────── */
     .hero {
-      background-color: #6a3df5;
-      background-image: url('{{ statics_path }}/image/hero-gradient.png');
-      background-position: center;
-      background-repeat: no-repeat;
-      background-size: cover;
+      background-color: {{ cv_theme.primary }};
       color: #ffffff;
       padding: 12px 32px;
     }
@@ -74,7 +70,7 @@
 
     /* ── Contact bar ────────────────────────────────────────── */
     .contact-bar {
-      background: #2c415d;
+      background: {{ cv_theme.secondary }};
       color: #ffffff;
       padding: 6px 24px;
       font-size: 11px;
@@ -116,12 +112,12 @@
 
     /* ── Section titles ─────────────────────────────────────── */
     .section-title {
+      border-bottom: 1.5px solid {{ cv_theme.accent }};
       font-size: 12px;
       font-weight: bold;
       text-transform: uppercase;
       letter-spacing: 1px;
-      color: #6a3df5;
-      border-bottom: 1.5px solid #e8e0ff;
+      color: {{ cv_theme.primary }};
       padding-bottom: 2px;
       margin-bottom: 8px;
       margin-top: 8px;
@@ -129,9 +125,9 @@
 
     /* ── Timeline ───────────────────────────────────────────── */
     .job {
+      border-left: 2px solid {{ cv_theme.accent }};
       margin-bottom: 8px;
       padding-left: 10px;
-      border-left: 2px solid #ece7fb;
       page-break-inside: auto;
     }
 
@@ -165,7 +161,7 @@
     /* ── Sidebar card ───────────────────────────────────────── */
     .card {
       background: #f7f5ff;
-      border: 1px solid #e8e0ff;
+      border: 1px solid {{ cv_theme.accent }};
       padding: 8px 10px;
       margin-bottom: 8px;
       page-break-inside: auto;
@@ -176,7 +172,7 @@
       font-weight: bold;
       text-transform: uppercase;
       letter-spacing: 0.8px;
-      color: #6a3df5;
+      color: {{ cv_theme.primary }};
       margin-bottom: 6px;
     }
 
@@ -190,8 +186,8 @@
     .pill {
       display: inline-block;
       background: #ffffff;
-      border: 1px solid #e3dcfa;
-      color: #4a3f7a;
+      border: 1px solid {{ cv_theme.primary }};
+      color: {{ cv_theme.primary }};
       padding: 1.5px 6px;
       font-size: 11px;
       font-weight: bold;
@@ -235,7 +231,7 @@
 
     .formation .etab {
       font-size: 11px;
-      color: #6a3df5;
+      color: {{ cv_theme.primary }};
     }
 
     .formation .detail {
@@ -263,7 +259,7 @@
 
 <body>
 
-  <!-- HERO -->
+  {% if cv_visibility.profile_pdf %}
   <div class="hero">
     <h1>{{ nom }}</h1>
     <div class="role">{{ metier }}</div>
@@ -274,8 +270,9 @@
       {% endfor %}
     </div>
   </div>
+  {% endif %}
 
-  <!-- CONTACT BAR -->
+  {% if cv_visibility.contact_pdf %}
   <div class="contact-bar">
     <table>
       <tr>
@@ -287,91 +284,45 @@
       </tr>
     </table>
   </div>
+  {% endif %}
 
-  <!-- BODY -->
   <div class="body-wrap">
-    <div class="section-title">Expériences dans la grande distribution</div>
-    {% for exp in experiences_complementaires %}
-    <div class="job">
-      <h3>{{ exp.poste }}</h3>
-      <div class="meta">{{ exp.meta }}</div>
-      <ul>
-        {% for tache in exp.taches %}
-        <li>{{ tache.texte|striptags }}</li>
-        {% endfor %}
-      </ul>
-    </div>
-    {% endfor %}
     <table class="cols">
-      {% for exp in experiences %}
+      {% for section in cv_sections_pdf_main %}
       <tr>
         <td class="col-main">
-          {% if loop.first %}
-          <div class="section-title">Parcours</div>
-          {% endif %}
-          <div class="job{% if loop.index == 2 or loop.index == 7 %} job-compact-after{% endif %}">
-            <h3>{{ exp.poste }}</h3>
-            <div class="meta">{{ exp.meta }}</div>
-            <ul>
-              {% for tache in exp.taches %}
-              <li>{{ tache.texte | striptags }}</li>
-              {% endfor %}
-            </ul>
-          </div>
-
-          {% if loop.last %}
-          <div class="section-title">Formations</div>
-          {% for f in formations %}
-          <div class="formation">
-            <div class="diplome">{{ f.diplome }} — {{ f.date }}, {{ f.lieu }}</div>
-            <div class="etab">{{ f.etablissement }}</div>
-            <div class="detail">{{ f.detail }}</div>
-          </div>
-          {% endfor %}
-          {% endif %}
+          <div class="section-title">{{ section.title }}</div>
+          {% include 'partials/cv-pdf-section-content.twig' %}
         </td>
 
         {% if loop.first %}
-        <td class="col-side" rowspan="{{ experiences|length }}">
-          <div class="card">
-            <h4>Compétences informatiques</h4>
-            {% for groupe in competences_groupes %}
-            <div class="skill-group">
-              <div class="skill-label">{{ groupe.label }}</div>
-              {% for skill in groupe.skills %}
-              <span class="pill">{{ skill }}</span>
-              {% endfor %}
-            </div>
-            {% endfor %}
-          </div>
-          <div class="card">
-            <h4>Langues</h4>
-            {% for l in langues %}
-            <div class="lang-row"><b>{{ l.langue }}</b> — {{ l.niveau }}</div>
-            {% endfor %}
-          </div>
-          <div class="card">
-            <h4>Centres d'intérêt</h4>
-            <ul class="interest-list">
-              {% for item in interets %}
-              <li>{{ item.texte }}</li>
-              {% endfor %}
-            </ul>
-          </div>
+        <td class="col-side" rowspan="{{ cv_sections_pdf_main|length }}">
+          {% include 'partials/cv-pdf-sidebar.twig' with {'sections': cv_sections_pdf_side} %}
         </td>
         {% endif %}
       </tr>
       {% endfor %}
+      {% if cv_sections_pdf_main is empty and cv_sections_pdf_side is not empty %}
+      <tr>
+        <td class="col-main"></td>
+        <td class="col-side">
+          {% include 'partials/cv-pdf-sidebar.twig' with {'sections': cv_sections_pdf_side} %}
+        </td>
+      </tr>
+      {% endif %}
     </table>
   </div>
 
 <div class="ats">
+  {% if cv_visibility.profile_pdf %}
   <div class="ats-section">
     <p><b>{{ nom }}</b></p>
     <h1>{{ metier }}</h1>
     <p>{{ tagline }}</p>
   </div>
+  {% endif %}
 
+  {% if cv_visibility.contact_pdf %}
   <div class="ats-section">
     <p>✉ <a href="mailto:{{ contact.email }}">{{ contact.email }}</a></p>
     <p>✆ {{ contact.tel_display }}</p>
@@ -379,72 +330,62 @@
     <p>{{ contact.teletravail }}</p>
     <p>{{ contact.linkedin.url }}</p>
   </div>
+  {% endif %}
 
+  {% for section in cv_sections_pdf_all %}
   <section class="ats-section">
-    <h2>Expériences dans la grande distribution</h2>
-    {% for exp in experiences_complementaires %}
-    <article class="ats-entry">
-      <h3>{{ exp.poste }}</h3>
-      <p>{{ exp.meta }}</p>
+    <h2>{{ section.title }}</h2>
+    {% if section.id == 'additional_experience' %}
+      {% for entry in experiences_complementaires %}
+      <article class="ats-entry">
+        <h3>{{ entry.poste }}</h3>
+        <p>{{ entry.meta }}</p>
+        <ul>
+          {% for task in entry.taches %}
+          <li>{{ task.texte|striptags }}</li>
+          {% endfor %}
+        </ul>
+      </article>
+      {% endfor %}
+    {% elseif section.id == 'experience' %}
+      {% for entry in experiences %}
+      <article class="ats-entry">
+        <h3>{{ entry.poste }}</h3>
+        <p>{{ entry.meta }}</p>
+        <ul>
+          {% for task in entry.taches %}
+          <li>{{ task.texte|striptags }}</li>
+          {% endfor %}
+        </ul>
+      </article>
+      {% endfor %}
+    {% elseif section.id == 'skills' %}
+      {% for group in competences_groupes %}
+      <p><b>{{ group.label }}</b>: {{ group.skills|join(', ') }}</p>
+      {% endfor %}
+    {% elseif section.id == 'education' %}
+      {% for entry in formations %}
+      <article class="ats-entry">
+        <h3>{{ entry.diplome }} — {{ entry.date }}, {{ entry.lieu }}</h3>
+        <p>{{ entry.etablissement }}</p>
+        <p>{{ entry.detail }}</p>
+      </article>
+      {% endfor %}
+    {% elseif section.id == 'languages' %}
       <ul>
-        {% for tache in exp.taches %}
-        <li>{{ tache.texte|striptags }}</li>
+        {% for item in langues %}
+        <li><b>{{ item.langue }}</b> — {{ item.niveau }}</li>
         {% endfor %}
       </ul>
-    </article>
-    {% endfor %}
-  </section>
-
-  <section class="ats-section">
-    <h2>Parcours</h2>
-    {% for exp in experiences %}
-    <article class="ats-entry">
-      <h3>{{ exp.poste }}</h3>
-      <p>{{ exp.meta }}</p>
+    {% elseif section.id == 'interests' %}
       <ul>
-        {% for tache in exp.taches %}
-        <li>{{ tache.texte | striptags }}</li>
+        {% for item in interets %}
+        <li>{{ item.texte }}</li>
         {% endfor %}
       </ul>
-    </article>
-    {% endfor %}
+    {% endif %}
   </section>
-
-  <section class="ats-section">
-    <h2>Compétences informatiques</h2>
-    {% for groupe in competences_groupes %}
-    <p><b>{{ groupe.label }}</b>: {{ groupe.skills|join(', ') }}</p>
-    {% endfor %}
-  </section>
-
-  <section class="ats-section">
-    <h2>Formations</h2>
-    {% for f in formations %}
-    <article class="ats-entry">
-      <h3>{{ f.diplome }} — {{ f.date }}, {{ f.lieu }}</h3>
-      <p>{{ f.etablissement }}</p>
-      <p>{{ f.detail }}</p>
-    </article>
-    {% endfor %}
-  </section>
-
-  <section class="ats-section">
-    <h2>Langues</h2>
-    <ul>
-      {% for l in langues %}
-      <li><b>{{ l.langue }}</b> — {{ l.niveau }}</li>
-      {% endfor %}
-    </ul>
-  </section>
-
-  <section class="ats-section">
-    <h2>Centres d'intérêt</h2>
-    <ul>
-      {% for item in interets %}
-      <li>{{ item.texte }}</li>
-      {% endfor %}
-    </ul>
-  </section>
+  {% endfor %}
 </div>
 </body>
 

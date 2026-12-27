@@ -1,5 +1,5 @@
-<div class="block" id="additional-experience">
-  <div class="section-title">Expériences dans la grande distribution</div>
+<div class="block" id="{{ section.id|e }}">
+  <div class="section-title">{{ section.title|e }}</div>
   {% for exp in experiences_complementaires %}
   <div class="job">
     <h3>{{ exp.poste }}</h3>

@@ -2,10 +2,16 @@ AddDefaultCharset UTF-8
 
 RewriteEngine On
 
+# Protect private CV data / Protéger les données privées des CV
+RewriteRule ^common/storage/ - [F,L]
+
 # Laisser passer les fichiers et dossiers physiques (statics/, vendor/, etc.)
 RewriteCond %{REQUEST_FILENAME} -f [OR]
 RewriteCond %{REQUEST_FILENAME} -d
 RewriteRule ^ - [L]
+
+# Redirect old secondary CV URL / Redirection de l'ancienne URL de la deuxième page CV
+RewriteRule ^cv-copy/?$ cv2/ [R=301,L]
 
 # Forcer un slash final sur les URL propres (ex: /cv → /cv/)
 RewriteRule ^[^./]+$ %{REQUEST_URI}/ [R=301,L]
@@ -13,8 +19,10 @@ RewriteRule ^[^./]+$ %{REQUEST_URI}/ [R=301,L]
 # Routing vers le front controller
 RewriteRule ^$             index.php?page=cv          [L,QSA]
 RewriteRule ^cv/?$         index.php?page=cv          [L,QSA]
-RewriteRule ^cv-copy/?$    index.php?page=cv-copy     [L,QSA]
+RewriteRule ^cv2/?$        index.php?page=cv2         [L,QSA]
+RewriteRule ^cv/([a-z][a-z0-9]*(?:-[a-z0-9]+)*)/?$ index.php?page=cv&cv=$1 [L,QSA]
 RewriteRule ^motivation/?$ index.php?page=motivation  [L,QSA]
+RewriteRule ^backoffice/?$ backoffice.php             [L,QSA]
 
 # Fallback : tout le reste → page cv
 RewriteRule ^(.*)$ index.php?page=cv [L,QSA]

@@ -1,0 +1,106 @@
+{% extends "backoffice/base.twig" %}
+
+{% block title %}Modifier {{ record.data.nom|e }}{% endblock %}
+
+{% block content %}
+<header class="admin-header">
+  <div>
+    <a href="{{ root_path }}/backoffice/">← Tous les CV</a>
+    <h1>Modifier {{ record.data.nom|e }}</h1>
+    <p>Identifiant : <code>{{ record.id|e }}</code></p>
+  </div>
+  <form action="{{ root_path }}/backoffice/" method="post">
+    <input type="hidden" name="action" value="logout">
+    <input type="hidden" name="csrf_token" value="{{ csrf_token|e }}">
+    <button class="button-secondary" type="submit">Se déconnecter</button>
+  </form>
+</header>
+
+{% if error %}
+<p class="message error" role="alert">{{ error|e }}</p>
+{% endif %}
+{% if flash %}
+<p class="message success" role="status">{{ flash|e }}</p>
+{% endif %}
+
+<form action="{{ root_path }}/backoffice/" method="post" class="editor-form">
+  <input type="hidden" name="action" value="save">
+  <input type="hidden" name="csrf_token" value="{{ csrf_token|e }}">
+  <input type="hidden" name="id" value="{{ record.id|e }}">
+
+  <section class="admin-panel">
+    <h2>Couleurs du CV</h2>
+    <div class="color-grid">
+      <label>Couleur principale
+        <input type="color" name="theme[primary]" value="{{ record.theme.primary|e }}">
+      </label>
+      <label>Couleur secondaire
+        <input type="color" name="theme[secondary]" value="{{ record.theme.secondary|e }}">
+      </label>
+      <label>Couleur d’accent
+        <input type="color" name="theme[accent]" value="{{ record.theme.accent|e }}">
+      </label>
+    </div>
+    <p>Ces couleurs sont appliquées au CV web et au PDF.</p>
+  </section>
+
+  <section class="admin-panel">
+    <h2>Éléments d’en-tête</h2>
+    <div class="visibility-grid">
+      <label><input type="checkbox" name="visibility[profile_web]" value="1" {% if record.visibility.profile_web %}checked{% endif %}> Profil sur la page</label>
+      <label><input type="checkbox" name="visibility[profile_pdf]" value="1" {% if record.visibility.profile_pdf %}checked{% endif %}> Profil dans le PDF</label>
+      <label><input type="checkbox" name="visibility[contact_web]" value="1" {% if record.visibility.contact_web %}checked{% endif %}> Contact sur la page</label>
+      <label><input type="checkbox" name="visibility[contact_pdf]" value="1" {% if record.visibility.contact_pdf %}checked{% endif %}> Contact dans le PDF</label>
+    </div>
+  </section>
+
+  <section class="admin-panel">
+    <h2>Sections</h2>
+    <p>Modifie les titres, leur emplacement et leur ordre. Les cases permettent de choisir séparément la page web et le PDF.</p>
+    <div class="section-list">
+      {% for section in record.sections %}
+      <fieldset class="section-settings" data-section-card>
+        <legend>{{ section.label|e }}</legend>
+        <input type="hidden" name="sections[{{ section.id|e }}][id]" value="{{ section.id|e }}">
+        <div class="section-fields">
+          <label>Titre affiché
+            <input name="sections[{{ section.id|e }}][title]" value="{{ section.title|e }}" maxlength="120" required>
+          </label>
+          <label>Colonne
+            <select name="sections[{{ section.id|e }}][column]">
+              <option value="main" {% if section.column == 'main' %}selected{% endif %}>Parcours principal</option>
+              <option value="side" {% if section.column == 'side' %}selected{% endif %}>Colonne latérale</option>
+            </select>
+          </label>
+          <label>Ordre
+            <input class="section-order" type="number" name="sections[{{ section.id|e }}][order]" value="{{ section.order|e }}" required>
+          </label>
+          <div class="section-visibility">
+            <label><input type="checkbox" name="sections[{{ section.id|e }}][visible_web]" value="1" {% if section.visible_web %}checked{% endif %}> Page</label>
+            <label><input type="checkbox" name="sections[{{ section.id|e }}][visible_pdf]" value="1" {% if section.visible_pdf %}checked{% endif %}> PDF</label>
+          </div>
+        </div>
+        <div class="button-row">
+          <button class="button-secondary" type="button" data-section-move="up">Monter</button>
+          <button class="button-secondary" type="button" data-section-move="down">Descendre</button>
+        </div>
+      </fieldset>
+      {% endfor %}
+    </div>
+  </section>
+
+  <section class="admin-panel">
+    <h2>Contenu du CV</h2>
+    <p>Le JSON permet de modifier les titres, textes, expériences, tâches, compétences, coordonnées, formations et listes. Conserve la structure des tableaux et les guillemets JSON.</p>
+    <label for="cv-data-json">Contenu structuré</label>
+    <textarea id="cv-data-json" name="data_json" class="json-editor" spellcheck="false" required>{{ content_json|e }}</textarea>
+  </section>
+
+  <div class="editor-actions">
+    <button type="submit">Enregistrer les modifications</button>
+    {% if can_delete %}
+    <a class="button-secondary button-link" href="{{ root_path }}/backoffice/">Annuler</a>
+    {% endif %}
+  </div>
+</form>
+{% endblock %}
