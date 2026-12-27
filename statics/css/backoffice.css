@@ -66,7 +66,8 @@ textarea {
 }
 
 input[type="checkbox"],
-input[type="color"] {
+input[type="color"],
+input[type="radio"] {
   padding: 0;
   width: auto;
 }
@@ -191,6 +192,113 @@ textarea {
 
 .cv-list {
   margin-top: 8px;
+}
+
+.content-attached {
+  color: #5a5f70;
+  font-size: 14px;
+  margin: 6px 0 14px;
+}
+
+.content-field {
+  border: 1px solid #d9dce5;
+  border-radius: 8px;
+  padding: 0 14px;
+}
+
+.content-field > summary {
+  align-items: center;
+  cursor: pointer;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+  justify-content: space-between;
+  padding: 14px 0;
+}
+
+.content-fields {
+  display: grid;
+  gap: 10px;
+  margin-top: 18px;
+}
+
+.content-json-editor {
+  font-family: Consolas, monospace;
+  min-height: 150px;
+  tab-size: 2;
+  white-space: pre;
+}
+
+.content-scope-options {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px 20px;
+}
+
+.content-scope-options label,
+.content-target-options label {
+  align-items: center;
+  display: flex;
+  font-weight: 400;
+  gap: 7px;
+}
+
+.content-target-options {
+  display: grid;
+  gap: 8px 16px;
+  grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+}
+
+.content-targets {
+  background: #ffffff;
+  border: 1px solid #d9dce5;
+  border-radius: 6px;
+  margin: 0;
+  padding: 12px;
+}
+
+.content-targets input {
+  flex: 0 0 auto;
+}
+
+.content-variant {
+  background: #fbfbfd;
+  border: 1px solid #e0e3ea;
+  border-radius: 8px;
+  padding: 16px;
+}
+
+.content-variant h4 {
+  margin: 0;
+}
+
+.content-variant-form {
+  display: grid;
+  gap: 14px;
+  margin-top: 12px;
+}
+
+.content-variants {
+  display: grid;
+  gap: 12px;
+  padding-bottom: 14px;
+}
+
+.content-status {
+  border-radius: 12px;
+  font-size: 12px;
+  font-weight: 700;
+  padding: 3px 9px;
+}
+
+.content-status.common {
+  background: #ecf9f0;
+  color: #1f6330;
+}
+
+.content-status.different {
+  background: #fff4e5;
+  color: #8a4b08;
 }
 
 .editor-actions {

@@ -176,6 +176,60 @@ class CvRepository
     });
   }
 
+  public function updateContentField($targetIds, $field, $value)
+  {
+    if (!is_array($targetIds) || count($targetIds) === 0 || !is_string($field) || $field === '' || (!is_scalar($value) && !is_array($value) && $value !== null)) {
+      throw new InvalidArgumentException('The content update is invalid.');
+    }
+
+    foreach ($targetIds as $targetId) {
+      if (!is_string($targetId)) {
+        throw new InvalidArgumentException('A target CV identifier is invalid.');
+      }
+      $this->validateId($targetId);
+    }
+    $targetIds = array_values(array_unique($targetIds));
+
+    return $this->mutateRecords(function (&$records) use ($targetIds, $field, $value) {
+      $fieldExists = false;
+      $matchingTypeExists = false;
+      foreach ($records as $record) {
+        if (array_key_exists($field, $record['data'])) {
+          $fieldExists = true;
+          $currentValue = $record['data'][$field];
+          if (gettype($currentValue) === gettype($value)) {
+            $matchingTypeExists = true;
+          }
+        }
+      }
+      if (!$fieldExists) {
+        throw new InvalidArgumentException('The requested content field does not exist.');
+      }
+      if (!$matchingTypeExists) {
+        throw new InvalidArgumentException('The content field type cannot be changed.');
+      }
+
+      foreach ($targetIds as $targetId) {
+        if (!isset($records[$targetId])) {
+          throw new InvalidArgumentException('A target CV does not exist.');
+        }
+
+        if (array_key_exists($field, $records[$targetId]['data'])) {
+          $currentValue = $records[$targetId]['data'][$field];
+          if (gettype($currentValue) !== gettype($value)) {
+            throw new InvalidArgumentException('The content field type cannot be changed.');
+          }
+        }
+
+        $record = $records[$targetId];
+        $record['data'][$field] = $value;
+        $records[$targetId] = $this->validateRecord($record, $targetId);
+      }
+
+      return count($targetIds);
+    });
+  }
+
   public function delete($id)
   {
     if (in_array($id, ['cv', 'cv2'], true)) {

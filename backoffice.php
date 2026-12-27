@@ -30,6 +30,109 @@ function cv_admin_experience_groups($record)
   return $groups;
 }
 
+function cv_admin_canonicalize_value($value)
+{
+  if (!is_array($value)) {
+    return $value;
+  }
+
+  if (array_values($value) === $value) {
+    return array_map('cv_admin_canonicalize_value', $value);
+  }
+
+  ksort($value, SORT_STRING);
+  foreach ($value as &$item) {
+    $item = cv_admin_canonicalize_value($item);
+  }
+  unset($item);
+
+  return $value;
+}
+
+function cv_admin_content_fields($cvRecords)
+{
+  $labels = [
+    'nom' => 'Nom',
+    'metier' => 'Métier',
+    'tagline' => 'Accroche',
+    'nav' => 'Navigation',
+    'badges' => 'Badges',
+    'contact' => 'Coordonnées',
+    'experiences_complementaires' => 'Expériences complémentaires',
+    'experiences' => 'Expériences professionnelles',
+    'competences_groupes' => 'Groupes de compétences',
+    'langues' => 'Langues',
+    'interets' => 'Centres d’intérêt',
+    'formations' => 'Formations',
+    'motivation' => 'Lettre de motivation',
+  ];
+  $fieldKeys = [];
+
+  foreach ($cvRecords as $record) {
+    foreach (array_keys($record['data']) as $fieldKey) {
+      if (!in_array($fieldKey, $fieldKeys, true)) {
+        $fieldKeys[] = $fieldKey;
+      }
+    }
+  }
+
+  $fields = [];
+  foreach ($fieldKeys as $fieldKey) {
+    $variantsByValue = [];
+    foreach ($cvRecords as $id => $record) {
+      $cv = [
+        'id' => $id,
+        'name' => isset($record['data']['nom']) && is_string($record['data']['nom']) ? $record['data']['nom'] : $id,
+      ];
+
+      if (!array_key_exists($fieldKey, $record['data'])) {
+        $fingerprint = 'missing';
+        if (!isset($variantsByValue[$fingerprint])) {
+          $variantsByValue[$fingerprint] = [
+            'value_type' => 'missing',
+            'value_text' => '',
+            'value_json' => '',
+            'cv_ids' => [],
+            'cvs' => [],
+          ];
+        }
+      } else {
+        $value = $record['data'][$fieldKey];
+        $canonicalJson = json_encode(cv_admin_canonicalize_value($value), JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES);
+        $valueJson = json_encode($value, JSON_PRETTY_PRINT | JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES);
+        if ($canonicalJson === false || $valueJson === false) {
+          throw new RuntimeException('Impossible de préparer les variantes du contenu des CV.');
+        }
+
+        $fingerprint = hash('sha256', $canonicalJson);
+        if (!isset($variantsByValue[$fingerprint])) {
+          $variantsByValue[$fingerprint] = [
+            'value_type' => is_string($value) ? 'text' : 'json',
+            'value_text' => is_string($value) ? $value : '',
+            'value_json' => is_string($value) ? '' : $valueJson,
+            'cv_ids' => [],
+            'cvs' => [],
+          ];
+        }
+      }
+
+      $variantsByValue[$fingerprint]['cv_ids'][] = $id;
+      $variantsByValue[$fingerprint]['cvs'][] = $cv;
+    }
+
+    $variants = array_values($variantsByValue);
+    $commonToAll = count($variants) === 1 && count($variants[0]['cvs']) === count($cvRecords) && $variants[0]['value_type'] !== 'missing';
+    $fields[] = [
+      'key' => $fieldKey,
+      'label' => isset($labels[$fieldKey]) ? $labels[$fieldKey] : $fieldKey,
+      'is_common' => $commonToAll,
+      'variants' => $variants,
+    ];
+  }
+
+  return $fields;
+}
+
 header('Cache-Control: no-store, no-cache, must-revalidate');
 header('Pragma: no-cache');
 
@@ -79,6 +182,63 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     } elseif ($action === 'logout') {
       unset($_SESSION['cv_admin_authenticated'], $_SESSION['cv_admin_last_activity'], $_SESSION['cv_admin_csrf']);
       session_regenerate_id(true);
+      header('Location: ' . ROOT_PATH . '/backoffice/');
+      exit;
+    } elseif ($action === 'update_content_field') {
+      $field = isset($_POST['content_field']) && is_string($_POST['content_field']) ? $_POST['content_field'] : '';
+      $scope = isset($_POST['scope']) && is_string($_POST['scope']) ? $_POST['scope'] : '';
+      $cvRecords = $repository->all();
+      $fieldExists = false;
+      foreach ($cvRecords as $cvRecord) {
+        if (array_key_exists($field, $cvRecord['data'])) {
+          $fieldExists = true;
+          break;
+        }
+      }
+      if ($field === '' || !$fieldExists) {
+        throw new InvalidArgumentException('Le champ de contenu demandé est invalide.');
+      }
+
+      if ($scope === 'all') {
+        $targetIds = array_keys($cvRecords);
+      } elseif ($scope === 'selected') {
+        $postedTargetIds = isset($_POST['target_ids']) && is_array($_POST['target_ids']) ? $_POST['target_ids'] : [];
+        $targetIds = [];
+        foreach ($postedTargetIds as $targetId) {
+          if (!is_string($targetId)) {
+            throw new InvalidArgumentException('La sélection des CV est invalide.');
+          }
+          $targetIds[] = $targetId;
+        }
+        $targetIds = array_values(array_unique($targetIds));
+        if (count($targetIds) === 0) {
+          throw new InvalidArgumentException('Sélectionne au moins un CV.');
+        }
+      } else {
+        throw new InvalidArgumentException('Le périmètre de modification est invalide.');
+      }
+
+      $valueType = isset($_POST['value_type']) && is_string($_POST['value_type']) ? $_POST['value_type'] : '';
+      if ($valueType === 'text') {
+        $value = isset($_POST['content_text']) && is_string($_POST['content_text']) ? $_POST['content_text'] : null;
+        if ($value === null) {
+          throw new InvalidArgumentException('Le contenu texte est invalide.');
+        }
+      } elseif ($valueType === 'json') {
+        $contentJson = isset($_POST['content_json']) && is_string($_POST['content_json']) ? $_POST['content_json'] : '';
+        if (strlen($contentJson) > 1000000) {
+          throw new InvalidArgumentException('Le contenu dépasse la taille maximale autorisée.');
+        }
+        $value = json_decode($contentJson, true);
+        if (json_last_error() !== JSON_ERROR_NONE) {
+          throw new InvalidArgumentException('Le contenu doit être une valeur JSON valide.');
+        }
+      } else {
+        throw new InvalidArgumentException('Le type de contenu est invalide.');
+      }
+
+      $updatedCount = $repository->updateContentField($targetIds, $field, $value);
+      $_SESSION['cv_admin_flash'] = 'Le champ a été mis à jour pour ' . $updatedCount . ' CV.';
       header('Location: ' . ROOT_PATH . '/backoffice/');
       exit;
     } elseif ($action === 'create') {
@@ -247,8 +407,9 @@ if ($mode === 'edit') {
   exit;
 }
 
+$cvRecords = $repository->all();
 $records = [];
-foreach ($repository->all() as $cv) {
+foreach ($cvRecords as $cv) {
   $id = $cv['id'];
   $records[] = [
     'id' => $id,
@@ -265,4 +426,5 @@ echo $twig->render('backoffice/dashboard.twig', [
   'csrf_token' => $csrfToken,
   'error' => $error,
   'flash' => $flash,
+  'content_fields' => cv_admin_content_fields($cvRecords),
 ]);

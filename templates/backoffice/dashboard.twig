@@ -50,6 +50,73 @@
 </section>
 
 <section class="admin-panel">
+  <h2>Contenus des CV</h2>
+  <p>Les contenus identiques sont regroupés. Si un champ diffère, chaque variante indique les CV auxquels elle est rattachée. Tu peux modifier une valeur et l’appliquer à tous les CV ou à une sélection. Pour les listes et objets (comme les coordonnées ou les expériences), le bloc JSON entier est remplacé ; les autres champs restent inchangés.</p>
+  <div class="content-fields">
+    {% for field in content_fields %}
+    <details class="content-field">
+      <summary>
+        <strong>{{ field.label|e }}</strong>
+        {% if field.is_common %}
+        <span class="content-status common">Commun à tous les CV</span>
+        {% else %}
+        <span class="content-status different">{{ field.variants|length }} variantes</span>
+        {% endif %}
+      </summary>
+      <div class="content-variants">
+        {% for variant in field.variants %}
+        <article class="content-variant">
+          <h4>{% if field.is_common %}Contenu partagé{% else %}Variante {{ loop.index }}{% endif %}</h4>
+          <p class="content-attached">CV concernés :
+            {% for cv in variant.cvs %}
+            <strong>{{ cv.name|e }}</strong> <code>{{ cv.id|e }}</code>{% if not loop.last %}, {% endif %}
+            {% endfor %}
+          </p>
+          {% if variant.value_type == 'missing' %}
+          <p>Ce champ est absent pour les CV indiqués. Tu peux lui appliquer une autre variante en la sélectionnant comme cible.</p>
+          {% else %}
+          <form action="{{ root_path }}/backoffice/" method="post" class="content-variant-form" data-confirm="Appliquer ce contenu aux CV cibles ?">
+            <input type="hidden" name="action" value="update_content_field">
+            <input type="hidden" name="csrf_token" value="{{ csrf_token|e }}">
+            <input type="hidden" name="content_field" value="{{ field.key|e }}">
+            <input type="hidden" name="value_type" value="{{ variant.value_type|e }}">
+            {% if variant.value_type == 'text' %}
+            <label>Contenu
+              <textarea name="content_text" rows="3">{{ variant.value_text|e }}</textarea>
+            </label>
+            {% else %}
+            <label>Contenu structuré (JSON)
+              <textarea name="content_json" class="content-json-editor" spellcheck="false" required>{{ variant.value_json|e }}</textarea>
+            </label>
+            {% endif %}
+            <fieldset class="content-targets">
+              <legend>Appliquer à</legend>
+              <div class="content-scope-options">
+                <label><input type="radio" name="scope" value="all"> Tous les CV</label>
+                <label><input type="radio" name="scope" value="selected" checked> CV sélectionnés</label>
+              </div>
+              <p>Par défaut, les CV associés à cette variante sont sélectionnés.</p>
+              <div class="content-target-options">
+                {% for target in records %}
+                <label>
+                  <input type="checkbox" name="target_ids[]" value="{{ target.id|e }}" {% if target.id in variant.cv_ids %}checked{% endif %}>
+                  <span><strong>{{ target.name|e }}</strong> <code>{{ target.id|e }}</code></span>
+                </label>
+                {% endfor %}
+              </div>
+            </fieldset>
+            <button type="submit">Appliquer ce contenu</button>
+          </form>
+          {% endif %}
+        </article>
+        {% endfor %}
+      </div>
+    </details>
+    {% endfor %}
+  </div>
+</section>
+
+<section class="admin-panel">
   <h2>Créer un CV</h2>
   <p>Le nouveau CV reprend le contenu et les réglages du modèle sélectionné. Tu peux ensuite le personnaliser.</p>
   <form action="{{ root_path }}/backoffice/" method="post" class="create-form">
