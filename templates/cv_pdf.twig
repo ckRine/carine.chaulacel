@@ -148,6 +148,12 @@
       margin-bottom: 3px;
     }
 
+    .experience-summary {
+      color: #3a3f4d;
+      font-size: 11px;
+      margin-top: 3px;
+    }
+
     .job ul {
       margin-left: 12px;
     }
@@ -337,27 +343,43 @@
     <h2>{{ section.title }}</h2>
     {% if section.id == 'additional_experience' %}
       {% for entry in experiences_complementaires %}
+      {% if entry.visible %}
       <article class="ats-entry">
         <h3>{{ entry.poste }}</h3>
         <p>{{ entry.meta }}</p>
+        {% if entry.description_mode == 'short' %}
+        {% if entry.short_description is not empty %}
+        <p class="experience-summary">{{ entry.short_description|e }}</p>
+        {% endif %}
+        {% elseif entry.taches is not empty %}
         <ul>
           {% for task in entry.taches %}
           <li>{{ task.texte|striptags }}</li>
           {% endfor %}
         </ul>
+        {% endif %}
       </article>
+      {% endif %}
       {% endfor %}
     {% elseif section.id == 'experience' %}
       {% for entry in experiences %}
+      {% if entry.visible %}
       <article class="ats-entry">
         <h3>{{ entry.poste }}</h3>
         <p>{{ entry.meta }}</p>
+        {% if entry.description_mode == 'short' %}
+        {% if entry.short_description is not empty %}
+        <p class="experience-summary">{{ entry.short_description|e }}</p>
+        {% endif %}
+        {% elseif entry.taches is not empty %}
         <ul>
           {% for task in entry.taches %}
           <li>{{ task.texte|striptags }}</li>
           {% endfor %}
         </ul>
+        {% endif %}
       </article>
+      {% endif %}
       {% endfor %}
     {% elseif section.id == 'skills' %}
       {% for group in competences_groupes %}

@@ -1,26 +1,42 @@
 {% if section.id == 'additional_experience' %}
   {% for experience in experiences_complementaires %}
+  {% if experience.visible %}
   <div class="job">
     <h3>{{ experience.poste }}</h3>
     <div class="meta">{{ experience.meta }}</div>
+    {% if experience.description_mode == 'short' %}
+    {% if experience.short_description is not empty %}
+    <p class="experience-summary">{{ experience.short_description|e }}</p>
+    {% endif %}
+    {% elseif experience.taches is not empty %}
     <ul>
       {% for task in experience.taches %}
       <li>{{ task.texte|striptags }}</li>
       {% endfor %}
     </ul>
+    {% endif %}
   </div>
+  {% endif %}
   {% endfor %}
 {% elseif section.id == 'experience' %}
   {% for experience in experiences %}
+  {% if experience.visible %}
   <div class="job{% if loop.index == 2 or loop.index == 7 %} job-compact-after{% endif %}">
     <h3>{{ experience.poste }}</h3>
     <div class="meta">{{ experience.meta }}</div>
+    {% if experience.description_mode == 'short' %}
+    {% if experience.short_description is not empty %}
+    <p class="experience-summary">{{ experience.short_description|e }}</p>
+    {% endif %}
+    {% elseif experience.taches is not empty %}
     <ul>
       {% for task in experience.taches %}
       <li>{{ task.texte|striptags }}</li>
       {% endfor %}
     </ul>
+    {% endif %}
   </div>
+  {% endif %}
   {% endfor %}
 {% elseif section.id == 'skills' %}
   {% for group in competences_groupes %}

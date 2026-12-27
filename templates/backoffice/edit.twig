@@ -90,6 +90,37 @@
   </section>
 
   <section class="admin-panel">
+    <h2>Expériences du CV</h2>
+    <p>Ces réglages s’appliquent à la page web et au PDF. En mode court, le résumé remplace la liste détaillée des tâches. Sans résumé, seul le poste et ses dates sont affichés.</p>
+    {% for group in experience_groups %}
+    <h3>{{ group.label|e }}</h3>
+    <div class="section-list">
+      {% for experience in group.items %}
+      <fieldset class="section-settings experience-settings">
+        <legend>{{ experience.poste|e }} — {{ experience.meta|e }}</legend>
+        <div class="experience-fields">
+          <div class="section-visibility">
+            <label><input type="checkbox" name="experience_settings[{{ group.key|e }}][{{ experience.id|e }}][visible]" value="1" {% if experience.visible %}checked{% endif %}> Afficher dans ce CV</label>
+          </div>
+          <label>Description affichée
+            <select name="experience_settings[{{ group.key|e }}][{{ experience.id|e }}][description_mode]">
+              <option value="short" {% if experience.description_mode == 'short' %}selected{% endif %}>Courte — résumé</option>
+              <option value="long" {% if experience.description_mode == 'long' %}selected{% endif %}>Longue — toutes les tâches</option>
+            </select>
+          </label>
+          <label class="experience-summary-field">Résumé court
+            <textarea name="experience_settings[{{ group.key|e }}][{{ experience.id|e }}][short_description]" rows="3">{{ experience.short_description|e }}</textarea>
+          </label>
+        </div>
+      </fieldset>
+      {% else %}
+      <p>Aucune expérience dans cette catégorie.</p>
+      {% endfor %}
+    </div>
+    {% endfor %}
+  </section>
+
+  <section class="admin-panel">
     <h2>Contenu du CV</h2>
     <p>Le JSON permet de modifier les titres, textes, expériences, tâches, compétences, coordonnées, formations et listes. Conserve la structure des tableaux et les guillemets JSON.</p>
     <label for="cv-data-json">Contenu structuré</label>

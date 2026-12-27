@@ -4,6 +4,32 @@ require_once __DIR__ . '/common/conf.php';
 require_once __DIR__ . '/common/CvRepository.php';
 require_once __DIR__ . '/common/AdminAuth.php';
 
+function cv_admin_experience_groups($record)
+{
+  $definitions = [
+    ['key' => 'experiences', 'label' => 'Expériences professionnelles'],
+    ['key' => 'experiences_complementaires', 'label' => 'Expériences complémentaires'],
+  ];
+  $groups = [];
+
+  foreach ($definitions as $definition) {
+    $items = isset($record['data'][$definition['key']]) && is_array($record['data'][$definition['key']])
+      ? $record['data'][$definition['key']]
+      : [];
+    $items = array_values(array_filter($items, function ($experience) {
+      return is_array($experience) && isset($experience['id'], $experience['poste'], $experience['meta'], $experience['visible'], $experience['description_mode'], $experience['short_description']);
+    }));
+
+    $groups[] = [
+      'key' => $definition['key'],
+      'label' => $definition['label'],
+      'items' => $items,
+    ];
+  }
+
+  return $groups;
+}
+
 header('Cache-Control: no-store, no-cache, must-revalidate');
 header('Pragma: no-cache');
 
@@ -78,6 +104,51 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
       $data = json_decode($contentJson, true);
       if (json_last_error() !== JSON_ERROR_NONE || !is_array($data)) {
         throw new InvalidArgumentException('Le contenu doit être un objet JSON valide.');
+      }
+
+      $postedExperienceSettings = isset($_POST['experience_settings']) && is_array($_POST['experience_settings'])
+        ? $_POST['experience_settings']
+        : [];
+      foreach (['experiences', 'experiences_complementaires'] as $collection) {
+        if (!isset($data[$collection]) || !is_array($data[$collection])) {
+          continue;
+        }
+
+        $knownIds = array_column($record['data'][$collection], 'id');
+        $groupSettings = isset($postedExperienceSettings[$collection]) && is_array($postedExperienceSettings[$collection])
+          ? $postedExperienceSettings[$collection]
+          : [];
+        foreach ($data[$collection] as &$experience) {
+          if (!is_array($experience) || !isset($experience['id']) || !is_string($experience['id'])) {
+            continue;
+          }
+
+          $experienceId = $experience['id'];
+          $settings = isset($groupSettings[$experienceId]) && is_array($groupSettings[$experienceId])
+            ? $groupSettings[$experienceId]
+            : null;
+          if ($settings === null) {
+            if (in_array($experienceId, $knownIds, true)) {
+              throw new InvalidArgumentException('Les réglages des expériences sont incomplets. Recharge l’éditeur puis réessaie.');
+            }
+            continue;
+          }
+
+          $descriptionMode = isset($settings['description_mode']) && is_string($settings['description_mode'])
+            ? $settings['description_mode']
+            : '';
+          $shortDescription = isset($settings['short_description']) && is_string($settings['short_description'])
+            ? $settings['short_description']
+            : null;
+          if (!in_array($descriptionMode, ['short', 'long'], true) || $shortDescription === null) {
+            throw new InvalidArgumentException('Les réglages de description des expériences sont invalides.');
+          }
+
+          $experience['visible'] = isset($settings['visible']) && $settings['visible'] === '1';
+          $experience['description_mode'] = $descriptionMode;
+          $experience['short_description'] = $shortDescription;
+        }
+        unset($experience);
       }
 
       $postedSections = isset($_POST['sections']) && is_array($_POST['sections']) ? $_POST['sections'] : [];
@@ -171,6 +242,7 @@ if ($mode === 'edit') {
     'error' => $error,
     'flash' => $flash,
     'can_delete' => !in_array($record['id'], ['cv', 'cv2'], true),
+    'experience_groups' => cv_admin_experience_groups($record),
   ]);
   exit;
 }

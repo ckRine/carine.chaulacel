@@ -1,14 +1,22 @@
 <div class="block" id="{{ section.id|e }}">
   <div class="section-title">{{ section.title|e }}</div>
   {% for exp in experiences_complementaires %}
+  {% if exp.visible %}
   <div class="job">
     <h3>{{ exp.poste }}</h3>
     <div class="meta">{{ exp.meta }}</div>
+    {% if exp.description_mode == 'short' %}
+    {% if exp.short_description is not empty %}
+    <p class="experience-summary">{{ exp.short_description|e }}</p>
+    {% endif %}
+    {% elseif exp.taches is not empty %}
     <ul>
       {% for tache in exp.taches %}
       <li>{{ tache.texte }}</li>
       {% endfor %}
     </ul>
+    {% endif %}
   </div>
+  {% endif %}
   {% endfor %}
 </div>

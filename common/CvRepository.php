@@ -216,10 +216,12 @@ class CvRepository
 
   private function seedRecords()
   {
-    return [
-      'cv' => $this->newSeedRecord('cv'),
-      'cv2' => $this->newSeedRecord('cv2'),
-    ];
+    $records = [];
+    foreach (['cv', 'cv2'] as $id) {
+      $records[$id] = $this->validateRecord($this->newSeedRecord($id), $id);
+    }
+
+    return $records;
   }
 
   private function newSeedRecord($id)
@@ -258,6 +260,9 @@ class CvRepository
         throw new InvalidArgumentException('The CV section "' . $key . '" must be a list or object.');
       }
     }
+
+    $this->normalizeExperienceSettings($data);
+    $record['data'] = $data;
 
     if (!is_array($record['theme']) || !is_array($record['visibility']) || !is_array($record['sections'])) {
       throw new InvalidArgumentException('The CV settings are invalid.');
@@ -302,6 +307,68 @@ class CvRepository
     }
 
     return $record;
+  }
+
+  private function normalizeExperienceSettings(&$data)
+  {
+    $usedIds = [];
+    $collections = [
+      'experiences' => 'professional',
+      'experiences_complementaires' => 'additional',
+    ];
+
+    foreach ($collections as $collection => $prefix) {
+      foreach ($data[$collection] as $index => &$experience) {
+        if (!is_array($experience) || !isset($experience['poste'], $experience['meta']) || !is_string($experience['poste']) || !is_string($experience['meta'])) {
+          throw new InvalidArgumentException('Each experience must include a job title and date/employer text.');
+        }
+
+        if (!array_key_exists('id', $experience)) {
+          $identity = $collection . "\0" . $index . "\0" . $experience['poste'] . "\0" . $experience['meta'];
+          $experience['id'] = $prefix . '-' . substr(hash('sha256', $identity), 0, 16);
+        }
+
+        if (!is_string($experience['id']) || !preg_match('/^[a-z][a-z0-9]*(?:-[a-z0-9]+)*$/D', $experience['id']) || isset($usedIds[$experience['id']])) {
+          throw new InvalidArgumentException('Experience identifiers must be unique lowercase slugs.');
+        }
+        $usedIds[$experience['id']] = true;
+
+        if (!array_key_exists('visible', $experience)) {
+          $experience['visible'] = true;
+        }
+        if (!is_bool($experience['visible'])) {
+          throw new InvalidArgumentException('Experience visibility must be a boolean.');
+        }
+
+        if (!array_key_exists('description_mode', $experience)) {
+          $experience['description_mode'] = 'long';
+        }
+        if (!in_array($experience['description_mode'], ['short', 'long'], true)) {
+          throw new InvalidArgumentException('Experience descriptions must use short or long mode.');
+        }
+
+        if (!array_key_exists('short_description', $experience)) {
+          $experience['short_description'] = '';
+        }
+        if (!is_string($experience['short_description'])) {
+          throw new InvalidArgumentException('Short experience descriptions must be text.');
+        }
+
+        if (!array_key_exists('taches', $experience)) {
+          $experience['taches'] = [];
+        }
+        if (!is_array($experience['taches'])) {
+          throw new InvalidArgumentException('Experience tasks must be a list.');
+        }
+
+        foreach ($experience['taches'] as $task) {
+          if (!is_array($task) || !isset($task['texte']) || !is_string($task['texte']) || (array_key_exists('raw', $task) && !is_bool($task['raw']))) {
+            throw new InvalidArgumentException('Each experience task must contain text and an optional boolean raw flag.');
+          }
+        }
+      }
+      unset($experience);
+    }
   }
 
   private function validateId($id)

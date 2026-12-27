@@ -178,6 +178,12 @@ body {
   margin-bottom: 5px;
 }
 
+.job .experience-summary {
+  color: #3a3f4d;
+  font-size: 14.5px;
+  margin: 5px 0;
+}
+
 .job ul {
   margin-left: 16px;
 }

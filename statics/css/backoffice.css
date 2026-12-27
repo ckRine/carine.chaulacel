@@ -204,6 +204,26 @@ textarea {
   display: block;
 }
 
+.experience-fields {
+  align-items: center;
+  display: grid;
+  gap: 14px;
+  grid-template-columns: minmax(180px, 1fr) minmax(220px, 1fr);
+  margin-top: 8px;
+}
+
+.experience-settings {
+  background: #fbfbfd;
+}
+
+.experience-summary-field {
+  grid-column: 1 / -1;
+}
+
+.experience-summary-field textarea {
+  min-height: 80px;
+}
+
 .json-editor {
   font-family: Consolas, monospace;
   min-height: 540px;
@@ -281,7 +301,12 @@ textarea {
   }
 
   .color-grid,
+  .experience-fields,
   .section-fields {
     grid-template-columns: minmax(0, 1fr);
+  }
+
+  .experience-summary-field {
+    grid-column: auto;
   }
 }

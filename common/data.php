@@ -40,7 +40,7 @@ $cv_data = [
     'experiences_complementaires' => [
         [
             'poste' => 'Employée libre-service — fruits et légumes / charcuterie à la coupe',
-            'meta'  => 'De septembre 2005 à janvier 2026 · Intermarché, Boissise-la-Bertrand',
+            'meta'  => 'De mai 2005 à août 2026 · Intermarché, Boissise-la-Bertrand',
             'taches' => [
                 ['texte' => 'Mise en rayon des fruits et légumes.'],
                 ['texte' => 'Service à la charcuterie à la coupe.'],
