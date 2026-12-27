@@ -133,6 +133,111 @@ function cv_admin_content_fields($cvRecords)
   return $fields;
 }
 
+function cv_admin_content_text($values, $key, $label, $required = true)
+{
+  if (!array_key_exists($key, $values)) {
+    if ($required) {
+      throw new InvalidArgumentException('Le champ « ' . $label . ' » est obligatoire.');
+    }
+    return '';
+  }
+
+  if (!is_string($values[$key])) {
+    throw new InvalidArgumentException('Le champ « ' . $label . ' » doit être du texte.');
+  }
+
+  $value = trim($values[$key]);
+  if ($required && $value === '') {
+    throw new InvalidArgumentException('Le champ « ' . $label . ' » est obligatoire.');
+  }
+
+  return $value;
+}
+
+function cv_admin_content_lines($value, $label, $required = false)
+{
+  if (!is_string($value)) {
+    throw new InvalidArgumentException('Le champ « ' . $label . ' » doit être du texte.');
+  }
+
+  $lines = trim($value) === '' ? [] : preg_split('/\r\n|\r|\n/', trim($value));
+  if ($lines === false) {
+    throw new InvalidArgumentException('Impossible de lire le champ « ' . $label . ' ».');
+  }
+
+  $lines = array_values(array_filter(array_map('trim', $lines), function ($line) {
+    return $line !== '';
+  }));
+  if ($required && count($lines) === 0) {
+    throw new InvalidArgumentException('Ajoute au moins une valeur dans le champ « ' . $label . ' ».');
+  }
+
+  return $lines;
+}
+
+function cv_admin_build_content_item($collection, $values)
+{
+  if (!is_array($values)) {
+    throw new InvalidArgumentException('Le nouvel élément est invalide.');
+  }
+
+  if ($collection === 'experiences' || $collection === 'experiences_complementaires') {
+    if (!isset($values['description_mode']) || !is_string($values['description_mode'])) {
+      throw new InvalidArgumentException('Choisis une description courte ou longue.');
+    }
+    $descriptionMode = $values['description_mode'];
+    if (!in_array($descriptionMode, ['short', 'long'], true)) {
+      throw new InvalidArgumentException('Choisis une description courte ou longue.');
+    }
+
+    $tasks = cv_admin_content_lines(cv_admin_content_text($values, 'taches', 'Tâches', false), 'Tâches');
+    return [
+      'poste' => cv_admin_content_text($values, 'poste', 'Poste'),
+      'meta' => cv_admin_content_text($values, 'meta', 'Dates et employeur'),
+      'taches' => array_map(function ($task) {
+        return ['texte' => $task];
+      }, $tasks),
+      'visible' => true,
+      'description_mode' => $descriptionMode,
+      'short_description' => cv_admin_content_text($values, 'short_description', 'Résumé court', false),
+    ];
+  }
+
+  if ($collection === 'competences_groupes') {
+    return [
+      'label' => cv_admin_content_text($values, 'label', 'Nom du groupe'),
+      'skills' => cv_admin_content_lines(cv_admin_content_text($values, 'skills', 'Compétences'), 'Compétences', true),
+    ];
+  }
+
+  if ($collection === 'formations') {
+    return [
+      'diplome' => cv_admin_content_text($values, 'diplome', 'Diplôme'),
+      'etablissement' => cv_admin_content_text($values, 'etablissement', 'Établissement'),
+      'date' => cv_admin_content_text($values, 'date', 'Date', false),
+      'lieu' => cv_admin_content_text($values, 'lieu', 'Lieu', false),
+      'detail' => cv_admin_content_text($values, 'detail', 'Détail', false),
+    ];
+  }
+
+  if ($collection === 'langues') {
+    return [
+      'langue' => cv_admin_content_text($values, 'langue', 'Langue'),
+      'niveau' => cv_admin_content_text($values, 'niveau', 'Niveau'),
+    ];
+  }
+
+  if ($collection === 'interets') {
+    return ['texte' => cv_admin_content_text($values, 'texte', 'Centre d’intérêt')];
+  }
+
+  if (in_array($collection, ['nav', 'badges', 'motivation'], true)) {
+    return cv_admin_content_text($values, 'texte', 'Contenu');
+  }
+
+  throw new InvalidArgumentException('Cette section ne permet pas d’ajouter d’élément.');
+}
+
 header('Cache-Control: no-store, no-cache, must-revalidate');
 header('Pragma: no-cache');
 
@@ -311,6 +416,25 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
         unset($experience);
       }
 
+      $addContentCollection = isset($_POST['add_content_item']) && is_string($_POST['add_content_item'])
+        ? $_POST['add_content_item']
+        : '';
+      $addContentItem = $addContentCollection !== '';
+      if ($addContentItem) {
+        $newItemGroups = isset($_POST['new_item']) && is_array($_POST['new_item']) ? $_POST['new_item'] : [];
+        $newItemValues = isset($newItemGroups[$addContentCollection]) && is_array($newItemGroups[$addContentCollection])
+          ? $newItemGroups[$addContentCollection]
+          : [];
+        $newItem = cv_admin_build_content_item($addContentCollection, $newItemValues);
+        if (!array_key_exists($addContentCollection, $data)) {
+          $data[$addContentCollection] = [];
+        }
+        if (!is_array($data[$addContentCollection])) {
+          throw new InvalidArgumentException('Le contenu de cette section doit être une liste.');
+        }
+        $data[$addContentCollection][] = $newItem;
+      }
+
       $postedSections = isset($_POST['sections']) && is_array($_POST['sections']) ? $_POST['sections'] : [];
       foreach ($record['sections'] as &$section) {
         $submitted = isset($postedSections[$section['id']]) && is_array($postedSections[$section['id']]) ? $postedSections[$section['id']] : null;
@@ -342,7 +466,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
 
       $record['data'] = $data;
       $repository->save($record);
-      $_SESSION['cv_admin_flash'] = 'Les modifications ont été enregistrées.';
+      $_SESSION['cv_admin_flash'] = $addContentItem ? 'Le nouvel élément a été ajouté au CV.' : 'Les modifications ont été enregistrées.';
       header('Location: ' . ROOT_PATH . '/backoffice/?cv=' . rawurlencode($id));
       exit;
     } elseif ($action === 'delete') {

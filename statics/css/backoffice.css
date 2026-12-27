@@ -131,6 +131,29 @@ textarea {
   margin: 0 0 12px;
 }
 
+.add-content-fields {
+  display: grid;
+  gap: 10px;
+}
+
+.add-content-grid {
+  display: grid;
+  gap: 14px;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  margin-top: 16px;
+}
+
+.add-content-item {
+  border-radius: 8px;
+  display: grid;
+  gap: 12px;
+  padding: 16px;
+}
+
+.add-content-item textarea {
+  min-height: 80px;
+}
+
 .button-danger {
   background: #b42336;
 }
@@ -409,6 +432,7 @@ textarea {
   }
 
   .color-grid,
+  .add-content-grid,
   .experience-fields,
   .section-fields {
     grid-template-columns: minmax(0, 1fr);
