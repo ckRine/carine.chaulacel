@@ -290,6 +290,18 @@
 
   <!-- BODY -->
   <div class="body-wrap">
+    <div class="section-title">Expériences dans la grande distribution</div>
+    {% for exp in experiences_complementaires %}
+    <div class="job">
+      <h3>{{ exp.poste }}</h3>
+      <div class="meta">{{ exp.meta }}</div>
+      <ul>
+        {% for tache in exp.taches %}
+        <li>{{ tache.texte|striptags }}</li>
+        {% endfor %}
+      </ul>
+    </div>
+    {% endfor %}
     <table class="cols">
       {% for exp in experiences %}
       <tr>
@@ -367,6 +379,21 @@
     <p>{{ contact.teletravail }}</p>
     <p>{{ contact.linkedin.url }}</p>
   </div>
+
+  <section class="ats-section">
+    <h2>Expériences dans la grande distribution</h2>
+    {% for exp in experiences_complementaires %}
+    <article class="ats-entry">
+      <h3>{{ exp.poste }}</h3>
+      <p>{{ exp.meta }}</p>
+      <ul>
+        {% for tache in exp.taches %}
+        <li>{{ tache.texte|striptags }}</li>
+        {% endfor %}
+      </ul>
+    </article>
+    {% endfor %}
+  </section>
 
   <section class="ats-section">
     <h2>Parcours</h2>

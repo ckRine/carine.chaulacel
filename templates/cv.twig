@@ -10,6 +10,7 @@
 {% block body %}
 <div class="page">
 	<nav class="cv-nav" aria-label="Navigation du CV">
+		<a href="{{ root_path }}/cv-copy/">Copie du CV</a>
 		<a href="#profile">Profil</a>
 		<a href="#experience">Parcours</a>
 		<a href="#skills">Compétences</a>
@@ -28,6 +29,7 @@
 	{% include "partials/contact.twig" %}
 	<div class="body">
 		<div class="main">
+			{% include "partials/experience-additional.twig" %}
 			{% include "partials/experience.twig" %}
 		</div>
 		<div class="side">

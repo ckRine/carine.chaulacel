@@ -3,7 +3,7 @@ require_once __DIR__ . '/common/conf.php';
 require_once __DIR__ . '/common/data.php';
 
 // Pages autorisées
-$pages = ['cv', 'motivation'];
+$pages = ['cv', 'cv-copy', 'motivation'];
 
 $page = 'cv';
 if (isset($_GET['page']) && in_array($_GET['page'], $pages)) {

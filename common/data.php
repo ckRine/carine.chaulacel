@@ -37,6 +37,32 @@ $cv_data = [
         'teletravail' => 'Télétravail ou présentiel',
     ],
 
+    'experiences_complementaires' => [
+        [
+            'poste' => 'Employée libre-service — fruits et légumes / charcuterie à la coupe',
+            'meta'  => 'De septembre 2005 à janvier 2026 · Intermarché, Boissise-la-Bertrand',
+            'taches' => [
+                ['texte' => 'Mise en rayon des fruits et légumes.'],
+                ['texte' => 'Service à la charcuterie à la coupe.'],
+            ],
+        ],
+        [
+            'poste' => 'Employée polyvalente — rayons confiserie, gâteaux et boucherie',
+            'meta'  => 'De septembre 1993 à mars 1994 · Intermarché, Nancy',
+            'taches' => [
+                ['texte' => 'Mise en rayon des confiseries et des gâteaux.'],
+                ['texte' => 'Emballage et mise en rayon de la viande au rayon boucherie.'],
+            ],
+        ],
+        [
+            'poste' => 'Employée polyvalente — rayon fruits et légumes',
+            'meta'  => 'De septembre à décembre 1992 · Supermarché Match, Nancy',
+            'taches' => [
+                ['texte' => 'Approvisionnement du rayon fruits et légumes et service aux clients.'],
+            ],
+        ],
+    ],
+
     // ─── Expériences professionnelles ────────────────────────────────────────
     'experiences' => [
         [

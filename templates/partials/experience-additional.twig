@@ -1,0 +1,14 @@
+<div class="block" id="additional-experience">
+  <div class="section-title">Expériences dans la grande distribution</div>
+  {% for exp in experiences_complementaires %}
+  <div class="job">
+    <h3>{{ exp.poste }}</h3>
+    <div class="meta">{{ exp.meta }}</div>
+    <ul>
+      {% for tache in exp.taches %}
+      <li>{{ tache.texte }}</li>
+      {% endfor %}
+    </ul>
+  </div>
+  {% endfor %}
+</div>
