@@ -50,6 +50,170 @@
 </section>
 
 <section class="admin-panel">
+  <h2>Ajouter du contenu aux CV</h2>
+  <p>Ajoute une expérience ou un élément à une section existante. Choisis les CV concernés ; le contenu actuel des autres sections reste inchangé.</p>
+  <form action="{{ root_path }}/backoffice/" method="post">
+    <input type="hidden" name="action" value="add_content_item">
+    <input type="hidden" name="csrf_token" value="{{ csrf_token|e }}">
+    <fieldset class="content-targets">
+      <legend>Ajouter à</legend>
+      <div class="content-scope-options">
+        <label><input type="radio" name="scope" value="selected" checked> CV sélectionnés</label>
+        <label><input type="radio" name="scope" value="all"> Tous les CV</label>
+      </div>
+      <p>Par défaut, seul le CV principal est sélectionné.</p>
+      <div class="content-target-options">
+        {% for target in records %}
+        <label>
+          <input type="checkbox" name="target_ids[]" value="{{ target.id|e }}" {% if target.id == 'cv' %}checked{% endif %}>
+          <span><strong>{{ target.name|e }}</strong> <code>{{ target.id|e }}</code></span>
+        </label>
+        {% endfor %}
+      </div>
+    </fieldset>
+    <div class="add-content-grid">
+      <fieldset class="add-content-item">
+        <legend>Expérience professionnelle</legend>
+        <div class="add-content-fields">
+          <label>Poste
+            <input name="new_item[experiences][poste]">
+          </label>
+          <label>Dates et employeur
+            <input name="new_item[experiences][meta]">
+          </label>
+          <label>Tâches
+            <textarea name="new_item[experiences][taches]" rows="3"></textarea>
+          </label>
+          <label>Description affichée
+            <select name="new_item[experiences][description_mode]">
+              <option value="long">Longue — toutes les tâches</option>
+              <option value="short">Courte — résumé</option>
+            </select>
+          </label>
+          <label>Résumé court
+            <textarea name="new_item[experiences][short_description]" rows="2"></textarea>
+          </label>
+        </div>
+        <button type="submit" name="content_collection" value="experiences">Ajouter au parcours professionnel</button>
+      </fieldset>
+
+      <fieldset class="add-content-item">
+        <legend>Expérience complémentaire</legend>
+        <div class="add-content-fields">
+          <label>Poste
+            <input name="new_item[experiences_complementaires][poste]">
+          </label>
+          <label>Dates et employeur
+            <input name="new_item[experiences_complementaires][meta]">
+          </label>
+          <label>Tâches
+            <textarea name="new_item[experiences_complementaires][taches]" rows="3"></textarea>
+          </label>
+          <label>Description affichée
+            <select name="new_item[experiences_complementaires][description_mode]">
+              <option value="long">Longue — toutes les tâches</option>
+              <option value="short">Courte — résumé</option>
+            </select>
+          </label>
+          <label>Résumé court
+            <textarea name="new_item[experiences_complementaires][short_description]" rows="2"></textarea>
+          </label>
+        </div>
+        <button type="submit" name="content_collection" value="experiences_complementaires">Ajouter aux expériences complémentaires</button>
+      </fieldset>
+
+      <fieldset class="add-content-item">
+        <legend>Groupe de compétences</legend>
+        <div class="add-content-fields">
+          <label>Nom du groupe
+            <input name="new_item[competences_groupes][label]">
+          </label>
+          <label>Compétences
+            <textarea name="new_item[competences_groupes][skills]" rows="4"></textarea>
+          </label>
+        </div>
+        <button type="submit" name="content_collection" value="competences_groupes">Ajouter le groupe</button>
+      </fieldset>
+
+      <fieldset class="add-content-item">
+        <legend>Formation</legend>
+        <div class="add-content-fields">
+          <label>Diplôme
+            <input name="new_item[formations][diplome]">
+          </label>
+          <label>Établissement
+            <input name="new_item[formations][etablissement]">
+          </label>
+          <label>Date
+            <input name="new_item[formations][date]">
+          </label>
+          <label>Lieu
+            <input name="new_item[formations][lieu]">
+          </label>
+          <label>Détail
+            <textarea name="new_item[formations][detail]" rows="3"></textarea>
+          </label>
+        </div>
+        <button type="submit" name="content_collection" value="formations">Ajouter la formation</button>
+      </fieldset>
+
+      <fieldset class="add-content-item">
+        <legend>Langue</legend>
+        <div class="add-content-fields">
+          <label>Langue
+            <input name="new_item[langues][langue]">
+          </label>
+          <label>Niveau
+            <input name="new_item[langues][niveau]">
+          </label>
+        </div>
+        <button type="submit" name="content_collection" value="langues">Ajouter la langue</button>
+      </fieldset>
+
+      <fieldset class="add-content-item">
+        <legend>Centre d’intérêt</legend>
+        <div class="add-content-fields">
+          <label>Contenu
+            <input name="new_item[interets][texte]">
+          </label>
+        </div>
+        <button type="submit" name="content_collection" value="interets">Ajouter le centre d’intérêt</button>
+      </fieldset>
+
+      <fieldset class="add-content-item">
+        <legend>Badge</legend>
+        <div class="add-content-fields">
+          <label>Contenu
+            <input name="new_item[badges][texte]">
+          </label>
+        </div>
+        <button type="submit" name="content_collection" value="badges">Ajouter le badge</button>
+      </fieldset>
+
+      <fieldset class="add-content-item">
+        <legend>Élément de navigation</legend>
+        <div class="add-content-fields">
+          <label>Contenu
+            <input name="new_item[nav][texte]">
+          </label>
+        </div>
+        <button type="submit" name="content_collection" value="nav">Ajouter à la navigation</button>
+      </fieldset>
+
+      <fieldset class="add-content-item">
+        <legend>Paragraphe de motivation</legend>
+        <div class="add-content-fields">
+          <label>Contenu
+            <textarea name="new_item[motivation][texte]" rows="4"></textarea>
+          </label>
+        </div>
+        <button type="submit" name="content_collection" value="motivation">Ajouter le paragraphe</button>
+      </fieldset>
+    </div>
+  </form>
+</section>
+
+<section class="admin-panel">
   <h2>Contenus des CV</h2>
   <p>Les contenus identiques sont regroupés. Si un champ diffère, chaque variante indique les CV auxquels elle est rattachée. Tu peux modifier une valeur et l’appliquer à tous les CV ou à une sélection. Pour les listes et objets (comme les coordonnées ou les expériences), le bloc JSON entier est remplacé ; les autres champs restent inchangés.</p>
   <div class="content-fields">

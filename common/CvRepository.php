@@ -230,6 +230,52 @@ class CvRepository
     });
   }
 
+  public function appendContentItem($targetIds, $collection, $item)
+  {
+    $allowedCollections = [
+      'experiences',
+      'experiences_complementaires',
+      'competences_groupes',
+      'formations',
+      'langues',
+      'interets',
+      'badges',
+      'nav',
+      'motivation',
+    ];
+    if (!is_array($targetIds) || count($targetIds) === 0 || !is_string($collection) || !in_array($collection, $allowedCollections, true) || (!is_array($item) && !is_string($item))) {
+      throw new InvalidArgumentException('The content item update is invalid.');
+    }
+
+    foreach ($targetIds as $targetId) {
+      if (!is_string($targetId)) {
+        throw new InvalidArgumentException('A target CV identifier is invalid.');
+      }
+      $this->validateId($targetId);
+    }
+    $targetIds = array_values(array_unique($targetIds));
+
+    return $this->mutateRecords(function (&$records) use ($targetIds, $collection, $item) {
+      foreach ($targetIds as $targetId) {
+        if (!isset($records[$targetId])) {
+          throw new InvalidArgumentException('A target CV does not exist.');
+        }
+
+        if (!array_key_exists($collection, $records[$targetId]['data'])) {
+          $records[$targetId]['data'][$collection] = [];
+        }
+        if (!is_array($records[$targetId]['data'][$collection])) {
+          throw new InvalidArgumentException('The CV section must be a list.');
+        }
+
+        $records[$targetId]['data'][$collection][] = $item;
+        $records[$targetId] = $this->validateRecord($records[$targetId], $targetId);
+      }
+
+      return count($targetIds);
+    });
+  }
+
   public function delete($id)
   {
     if (in_array($id, ['cv', 'cv2'], true)) {

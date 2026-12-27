@@ -346,6 +346,40 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
       $_SESSION['cv_admin_flash'] = 'Le champ a été mis à jour pour ' . $updatedCount . ' CV.';
       header('Location: ' . ROOT_PATH . '/backoffice/');
       exit;
+    } elseif ($action === 'add_content_item') {
+      $collection = isset($_POST['content_collection']) && is_string($_POST['content_collection'])
+        ? $_POST['content_collection']
+        : '';
+      $newItemGroups = isset($_POST['new_item']) && is_array($_POST['new_item']) ? $_POST['new_item'] : [];
+      $newItemValues = isset($newItemGroups[$collection]) && is_array($newItemGroups[$collection])
+        ? $newItemGroups[$collection]
+        : [];
+      $newItem = cv_admin_build_content_item($collection, $newItemValues);
+
+      $scope = isset($_POST['scope']) && is_string($_POST['scope']) ? $_POST['scope'] : '';
+      if ($scope === 'all') {
+        $targetIds = array_keys($repository->all());
+      } elseif ($scope === 'selected') {
+        $postedTargetIds = isset($_POST['target_ids']) && is_array($_POST['target_ids']) ? $_POST['target_ids'] : [];
+        $targetIds = [];
+        foreach ($postedTargetIds as $targetId) {
+          if (!is_string($targetId)) {
+            throw new InvalidArgumentException('La sélection des CV est invalide.');
+          }
+          $targetIds[] = $targetId;
+        }
+        $targetIds = array_values(array_unique($targetIds));
+        if (count($targetIds) === 0) {
+          throw new InvalidArgumentException('Sélectionne au moins un CV.');
+        }
+      } else {
+        throw new InvalidArgumentException('Le périmètre d’ajout est invalide.');
+      }
+
+      $addedCount = $repository->appendContentItem($targetIds, $collection, $newItem);
+      $_SESSION['cv_admin_flash'] = 'Le nouvel élément a été ajouté à ' . $addedCount . ' CV.';
+      header('Location: ' . ROOT_PATH . '/backoffice/');
+      exit;
     } elseif ($action === 'create') {
       $id = isset($_POST['id']) && is_string($_POST['id']) ? trim($_POST['id']) : '';
       $name = isset($_POST['name']) && is_string($_POST['name']) ? $_POST['name'] : '';
@@ -416,25 +450,6 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
         unset($experience);
       }
 
-      $addContentCollection = isset($_POST['add_content_item']) && is_string($_POST['add_content_item'])
-        ? $_POST['add_content_item']
-        : '';
-      $addContentItem = $addContentCollection !== '';
-      if ($addContentItem) {
-        $newItemGroups = isset($_POST['new_item']) && is_array($_POST['new_item']) ? $_POST['new_item'] : [];
-        $newItemValues = isset($newItemGroups[$addContentCollection]) && is_array($newItemGroups[$addContentCollection])
-          ? $newItemGroups[$addContentCollection]
-          : [];
-        $newItem = cv_admin_build_content_item($addContentCollection, $newItemValues);
-        if (!array_key_exists($addContentCollection, $data)) {
-          $data[$addContentCollection] = [];
-        }
-        if (!is_array($data[$addContentCollection])) {
-          throw new InvalidArgumentException('Le contenu de cette section doit être une liste.');
-        }
-        $data[$addContentCollection][] = $newItem;
-      }
-
       $postedSections = isset($_POST['sections']) && is_array($_POST['sections']) ? $_POST['sections'] : [];
       foreach ($record['sections'] as &$section) {
         $submitted = isset($postedSections[$section['id']]) && is_array($postedSections[$section['id']]) ? $postedSections[$section['id']] : null;
@@ -466,7 +481,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
 
       $record['data'] = $data;
       $repository->save($record);
-      $_SESSION['cv_admin_flash'] = $addContentItem ? 'Le nouvel élément a été ajouté au CV.' : 'Les modifications ont été enregistrées.';
+      $_SESSION['cv_admin_flash'] = 'Les modifications ont été enregistrées.';
       header('Location: ' . ROOT_PATH . '/backoffice/?cv=' . rawurlencode($id));
       exit;
     } elseif ($action === 'delete') {
